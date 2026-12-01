@@ -3,9 +3,9 @@
 // It runs on Netlify's servers, never in the browser. Secrets come from the
 // site's environment variables (Netlify > Site configuration > Environment):
 //   ADMIN_USER           user name for the admin panel
-//   ADMIN_PASSWORD_HASH  "pbkdf2$<iterations>$<salt b64>$<hash b64>" (generated on admin.html)
-//   SESSION_SECRET       long random string used to sign login sessions
+//   ADMIN_PASSWORD       the password (or, instead, ADMIN_PASSWORD_HASH generated on admin.html)
 //   GITHUB_TOKEN         fine-grained token: this repository only, Contents = Read and write
+//   SESSION_SECRET       optional; derived from the values above when missing
 //   GITHUB_REPO          optional, default "TiagoOlivoto/tiagoolivoto"
 //   GITHUB_BRANCH        optional, default "master"
 //
@@ -54,13 +54,33 @@ export async function pbkdf2(password, salt, iterations) {
   return new Uint8Array(bits);
 }
 
+// stored hash: "pbkdf2:<iterations>:<salt b64>:<hash b64>" (":" or the older "$" separators)
 export async function verifyPassword(password, stored) {
-  const parts = String(stored || "").split("$");
+  const parts = String(stored || "").split(/[$:]/);
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
   const iterations = parseInt(parts[1], 10);
   if (!(iterations >= 100000)) return false;
   const got = await pbkdf2(password, b64ToBytes(parts[2]), iterations);
   return sameBytes(got, b64ToBytes(parts[3]));
+}
+
+const sha256 = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+
+// ADMIN_PASSWORD (plain, simplest; wins when both exist) or ADMIN_PASSWORD_HASH (PBKDF2)
+async function passwordMatches(input) {
+  const plain = env("ADMIN_PASSWORD");
+  // compare digests so the comparison takes the same time for any input length
+  if (plain) return sameBytes(await sha256(input), await sha256(plain));
+  return verifyPassword(input, env("ADMIN_PASSWORD_HASH"));
+}
+
+// SESSION_SECRET is optional: without it, derive one from the other secrets
+// (changing the password or the token then logs everybody out, which is fine)
+async function sessionSecret() {
+  const s = env("SESSION_SECRET");
+  if (s) return s;
+  const d = await sha256(`session|${env("GITHUB_TOKEN")}|${env("ADMIN_PASSWORD_HASH") || env("ADMIN_PASSWORD")}`);
+  return bytesToB64(d);
 }
 
 async function hmac(secret, data) {
@@ -151,16 +171,19 @@ const json = (status, obj) => new Response(JSON.stringify(obj), {
 export default async function handler(req) {
   try {
     if (req.method !== "POST") return json(405, { error: "Use POST." });
-    for (const k of ["ADMIN_USER", "ADMIN_PASSWORD_HASH", "SESSION_SECRET", "GITHUB_TOKEN"]) {
+    for (const k of ["ADMIN_USER", "GITHUB_TOKEN"]) {
       if (!env(k)) return json(500, { error: `Variável de ambiente ${k} não configurada no Netlify.` });
     }
+    if (!env("ADMIN_PASSWORD") && !env("ADMIN_PASSWORD_HASH")) {
+      return json(500, { error: "Variável de ambiente ADMIN_PASSWORD não configurada no Netlify." });
+    }
     const body = await req.json().catch(() => ({}));
-    const secret = env("SESSION_SECRET");
+    const secret = await sessionSecret();
 
     if (body.action === "login") {
       // user name: ignore surrounding spaces and letter case (e-mail addresses)
       const userOk = sameBytes(enc.encode(String(body.user || "").trim().toLowerCase()), enc.encode(env("ADMIN_USER").toLowerCase()));
-      const passOk = await verifyPassword(String(body.password || ""), env("ADMIN_PASSWORD_HASH"));
+      const passOk = await passwordMatches(String(body.password || ""));
       if (!userOk || !passOk) {
         await new Promise((r) => setTimeout(r, 1200)); // slows down password guessing
         return json(401, { error: "Usuário ou senha incorretos." });

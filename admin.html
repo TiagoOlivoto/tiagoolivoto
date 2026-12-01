@@ -24,17 +24,25 @@
         </form>
 
         <details class="panel setup">
-            <summary>Primeiro acesso: gerar a senha do painel</summary>
-            <p class="small">Gera, <strong>no seu navegador</strong>, os valores para as variáveis de ambiente do Netlify
-               (<em>Site configuration → Environment variables</em>). Nada é enviado pela internet.</p>
-            <label>Senha desejada <input id="setup-pass" type="password" autocomplete="new-password"></label>
-            <button class="btn" type="button" id="setup-btn">Gerar valores</button>
-            <div id="setup-out" class="setup-out" hidden>
-                <label>ADMIN_PASSWORD_HASH <input id="setup-hash" readonly></label>
-                <label>SESSION_SECRET <input id="setup-secret" readonly></label>
-                <p class="small muted">Copie cada valor para a variável de mesmo nome no Netlify. Depois de salvar as
-                   variáveis, faça um novo deploy (Deploys → Trigger deploy).</p>
-            </div>
+            <summary>Primeiro acesso: como configurar</summary>
+            <p class="small">No Netlify, em <em>Site configuration → Environment variables</em>, crie:</p>
+            <ul class="small setup-list">
+                <li><code>ADMIN_USER</code>: o usuário (ex.: seu e-mail)</li>
+                <li><code>ADMIN_PASSWORD</code>: a senha</li>
+                <li><code>GITHUB_TOKEN</code>: token <em>fine-grained</em> só deste repositório, com <em>Contents: Read and write</em></li>
+            </ul>
+            <p class="small">Depois faça um novo deploy (<em>Deploys → Trigger deploy</em>).</p>
+            <details class="setup-adv">
+                <summary class="small">Opcional: guardar a senha como hash</summary>
+                <p class="small">Em vez de <code>ADMIN_PASSWORD</code>, use <code>ADMIN_PASSWORD_HASH</code> com o valor abaixo,
+                   gerado <strong>no seu navegador</strong> (nada é enviado). Se as duas existirem, vale <code>ADMIN_PASSWORD</code>.</p>
+                <label>Senha <input id="setup-pass" type="password" autocomplete="new-password"></label>
+                <button class="btn" type="button" id="setup-btn">Gerar hash</button>
+                <div id="setup-out" class="setup-out" hidden>
+                    <label>ADMIN_PASSWORD_HASH <input id="setup-hash" readonly></label>
+                    <label>SESSION_SECRET <small>(opcional)</small> <input id="setup-secret" readonly></label>
+                </div>
+            </details>
         </details>
     </section>
 

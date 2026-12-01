@@ -68,7 +68,8 @@
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
         const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
-        $('#setup-hash').value = `pbkdf2$${iterations}$${bytesToB64(salt)}$${bytesToB64(bits)}`;
+        // ":" separators (a "$" may be interpreted as a variable when pasted in some tools)
+        $('#setup-hash').value = `pbkdf2:${iterations}:${bytesToB64(salt)}:${bytesToB64(bits)}`;
         $('#setup-secret').value = b64url(crypto.getRandomValues(new Uint8Array(32)));
         $('#setup-out').hidden = false;
         $('#setup-pass').value = '';
