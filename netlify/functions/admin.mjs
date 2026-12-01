@@ -180,6 +180,24 @@ export default async function handler(req) {
     const body = await req.json().catch(() => ({}));
     const secret = await sessionSecret();
 
+    // TEMPORARY diagnostic (remove after the login works): which variables the
+    // function sees (yes/no only) and whether user/password match, separately
+    if (body.action === "diag") {
+      await new Promise((r) => setTimeout(r, 1200));
+      const seen = {};
+      for (const k of ["ADMIN_USER", "ADMIN_PASSWORD", "ADMIN_PASSWORD_HASH", "SESSION_SECRET", "GITHUB_TOKEN", "GITHUB_REPO", "GITHUB_BRANCH"]) seen[k] = !!env(k);
+      const userOk = String(body.user || "").trim().toLowerCase() === env("ADMIN_USER").toLowerCase();
+      const passOk = await passwordMatches(String(body.password || ""));
+      const raw = typeof process !== "undefined" ? process.env.ADMIN_PASSWORD : undefined;
+      return json(200, {
+        seen, userOk, passOk,
+        passwordSource: env("ADMIN_PASSWORD") ? "ADMIN_PASSWORD" : "ADMIN_PASSWORD_HASH",
+        passwordLen: (env("ADMIN_PASSWORD") || "").length, inputLen: String(body.password || "").length,
+        rawDiffers: raw !== undefined && raw !== env("ADMIN_PASSWORD"),
+        node: typeof process !== "undefined" ? process.version : "?",
+      });
+    }
+
     if (body.action === "login") {
       // user name: ignore surrounding spaces and letter case (e-mail addresses)
       const userOk = sameBytes(enc.encode(String(body.user || "").trim().toLowerCase()), enc.encode(env("ADMIN_USER").toLowerCase()));
