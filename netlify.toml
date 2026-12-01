@@ -1,23 +1,4 @@
+﻿# Static site: no build step, publish the repository root
 [build]
-  publish = "public"
-  command = "hugo"
-
-[build.environment]
-  NODE_VERSION = "18"
-  HUGO_VERSION = "0.74.2"
-  HUGO_ENV = "production"
-  HUGO_ENABLEGITINFO = "true"
-
-[context.production.environment]
-  NODE_VERSION = "18"
-  HUGO_VERSION = "0.74.2"
-  HUGO_ENV = "production"
-  HUGO_ENABLEGITINFO = "true"
-
-[context.branch-deploy.environment]
-  NODE_VERSION = "18"
-  HUGO_VERSION = "0.74.2"
-
-[context.deploy-preview.environment]
-  NODE_VERSION = "18"
-  HUGO_VERSION = "0.74.2"
+  publish = "."
+  command = "echo 'static site - no build'"

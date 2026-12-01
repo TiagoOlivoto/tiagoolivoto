@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Notícias e Publicações</title>
+  <meta name="description" id="meta-description" content="Leia as últimas notícias e publicações de Weverton Gomes da Costa sobre fenotipagem, inteligência artificial e melhoramento genético.">
+  <meta name="keywords" id="meta-keywords" content="publicações, artigos, notícias, IA, fenotipagem, pesquisa, genética, agricultura digital">
+  <meta name="author" content="Weverton Gomes da Costa">
+  <meta name="google-site-verification" content="nfoEwVQ8Ln3F7m66zG3-P2TByH8jzyvs8iXEGwqVzKM" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
+
+  <link rel="stylesheet" href="style.css">
+  <script defer src="posts.js"></script>
+</head>
+
+<body id="page-posts">
+  <canvas id="particle-canvas"></canvas>
+  <a href="#" class="back-to-top" data-key-aria-label="back-to-top-label">↑</a>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-container">
+      <div class="nav-brand">
+        <a href="index.html" title="Voltar à página inicial">
+          <img src="https://avatars.githubusercontent.com/TiagoOlivoto" alt="Avatar de Olivoto" class="nav-avatar">
+          <span class="nav-brand-text">Tiago Olivoto</span>
+        </a>
+      </div>
+      <div class="nav-title-container">
+        <h1 class="nav-title" data-key="nav-title-posts">Notícias e Publicações</h1>
+      </div>
+      <div class="nav-actions">
+        <button class="lang-switcher" onclick="toggleLanguage()" data-key-title="change-lang-title">
+          <span class="lang-pt active">PT</span> | <span class="lang-en">EN</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="container">
+    <section id="todos-posts" class="section">
+      <h2 class="reveal" data-key="all-posts-title">Todos os Posts e Notícias</h2>
+      <p class="section-intro reveal" data-key="all-posts-intro">Acompanhe as novidades sobre pesquisa, desenvolvimento e inovação em fenotipagem e inteligência artificial.</p>
+
+      <!-- Filtros e busca -->
+      <div class="sidebar">
+        <div class="controls reveal">
+          <input id="post-search" placeholder="Buscar post..." aria-label="Buscar post">
+          <button id="post-clear-btn" title="Limpar busca" data-key="clear-btn">Limpar</button>
+        </div>
+
+        <div class="meta reveal" id="posts-meta"></div>
+
+        <!-- Grid de posts -->
+        <div class="posts-grid stagger-children reveal" id="posts-grid" role="list">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Contador -->
+        <div class="reveal load-more-container">
+          <div class="small-muted" id="posts-shown-count">—</div>
+        </div>
+      </div>
+
+      <div class="back-to-home-container reveal">
+        <a href="index.html" class="cta-btn secondary" data-key="back-to-home">← Voltar para o Início</a>
+      </div>
+    </section>
+  </main>
+
+      <div id="footer-placeholder"></div>
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const footerContainer = document.getElementById("footer-placeholder");
+        try {
+          const response = await fetch("footer.html");
+          const html = await response.text();
+          footerContainer.innerHTML = html;
+          const yearEl = footerContainer.querySelector("#copyright-year");
+          const dateEl = footerContainer.querySelector("#last-updated-date");
+          if (yearEl) yearEl.textContent = new Date().getFullYear();
+          if (dateEl) dateEl.textContent = document.lastModified;
+        } catch (err) {
+          console.error("Erro ao carregar footer:", err);
+          footerContainer.innerHTML = "<p>Erro ao carregar o rodapé.</p>";
+        }
+      });
+    </script>
+
+  <div id="toast-notification"></div>
+
+  <!-- Dependências -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" defer></script>
+  <script src="utils.js" defer></script>
+</body>
+</html>
