@@ -1,4 +1,5 @@
-# Static site: no build step, publish the repository root
+# Static site: no build step. Only the public site files are copied to public/,
+# so repository files (scripts, notes) are never served.
 [build]
-  publish = "."
-  command = "echo 'static site - no build'"
+  publish = "public"
+  command = "mkdir -p public && cp -r *.html *.css *.js *.json imgs site public/"
