@@ -19,10 +19,11 @@ const SESSION_HOURS = 8;
 const EDITABLE = new Set(["posts.json", "projects.json"]);
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
+// values pasted in the Netlify UI may carry spaces/line breaks (or quotes): strip them
 const env = (k) => {
-  const v = globalThis.Netlify?.env?.get?.(k);
-  if (v !== undefined && v !== null && v !== "") return v;
-  return typeof process !== "undefined" ? process.env[k] : undefined;
+  let v = globalThis.Netlify?.env?.get?.(k);
+  if (v === undefined || v === null || v === "") v = typeof process !== "undefined" ? process.env[k] : undefined;
+  return typeof v === "string" ? v.trim().replace(/^["']|["']$/g, "") : v;
 };
 
 const enc = new TextEncoder();
@@ -157,7 +158,8 @@ export default async function handler(req) {
     const secret = env("SESSION_SECRET");
 
     if (body.action === "login") {
-      const userOk = sameBytes(enc.encode(String(body.user || "")), enc.encode(env("ADMIN_USER")));
+      // user name: ignore surrounding spaces and letter case (e-mail addresses)
+      const userOk = sameBytes(enc.encode(String(body.user || "").trim().toLowerCase()), enc.encode(env("ADMIN_USER").toLowerCase()));
       const passOk = await verifyPassword(String(body.password || ""), env("ADMIN_PASSWORD_HASH"));
       if (!userOk || !passOk) {
         await new Promise((r) => setTimeout(r, 1200)); // slows down password guessing
