@@ -1,4 +1,4 @@
-﻿# Static site: no build step, publish the repository root
+# Static site: no build step, publish the repository root
 [build]
   publish = "."
   command = "echo 'static site - no build'"
