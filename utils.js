@@ -191,12 +191,47 @@ const ParticleBackground = {
 
         this.setCanvasSize();
         this.createParticles();
-        this.animate();
-        
+
+        // Respect "reduce motion" and stop the loop while the tab is hidden
+        this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.running = false;
+        this.start();
+        document.addEventListener('visibilitychange', () => document.hidden ? this.stop() : this.start());
+
+        let resizeTimer;
         window.addEventListener('resize', () => {
-            this.setCanvasSize();
-            this.createParticles();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                this.setCanvasSize();
+                this.createParticles();
+                if (this.reducedMotion) this.drawFrame();
+            }, 200);
         });
+    },
+
+    start() {
+        if (this.reducedMotion) { this.drawFrame(); return; }
+        if (this.running) return;
+        this.running = true;
+        this.lastFrame = 0;
+        const loop = (t) => {
+            if (!this.running) return;
+            // ~30 fps is plenty for slow ambient motion and halves the CPU/GPU cost
+            if (t - this.lastFrame >= 33) { this.lastFrame = t; this.animate(); }
+            this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+    },
+
+    stop() {
+        this.running = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+    },
+
+    drawFrame() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles.forEach(p => p.draw());
+        this.ctx.globalAlpha = 1;
     },
     
     setCanvasSize() {
@@ -256,15 +291,11 @@ const ParticleBackground = {
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.globalAlpha = 1; // Restaura a opacidade para o desenho das bolhas
 
-        // Adiciona um blur suave no canvas para o efeito de "plasma"
-        this.ctx.filter = 'blur(10px)'; 
-        
+        // The soft "plasma" look comes from radial gradients in Bubble.draw():
+        // much cheaper than a canvas blur filter applied to every frame
         this.repulseParticles(); // Aplica a repulsão
         this.particles.forEach(p => p.update()); // Move e desenha
-        
-        this.ctx.filter = 'none'; // Remove o blur para o próximo frame
-        
-        requestAnimationFrame(() => this.animate());
+        this.ctx.globalAlpha = 1;
     }
 };
 
@@ -286,13 +317,15 @@ class Bubble {
     
     draw() {
         const ctx = this.canvas.getContext('2d');
+        const r = this.size * 1.25;
+        // soft-edged bubble (radial gradient) instead of a blurred hard circle
+        const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r);
+        g.addColorStop(0, this.color.trim());
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = ParticleBackground.config.ALPHA * 1.6;
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        
-        // Transparência de 10% (0.1) conforme solicitado
-        ctx.globalAlpha = ParticleBackground.config.ALPHA; 
-        
-        ctx.fillStyle = this.color;
+        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
         ctx.fill();
         
         // A opacidade global é restaurada no loop 'animate'
@@ -459,13 +492,18 @@ const GithubReposModule = {
                       ? translations[currentLang] 
                       : {};
         
-        const siteUrl = repo.homepage || (repo.has_pages ? `https://tiagoolivoto.github.io/${repo.name}/` : null);
+        // the data file stores missing GitHub fields as the string "null"
+        const clean = (v) => (v && v !== 'null') ? v : null;
+        const homepage = clean(repo.homepage);
+        const description = clean(repo.description);
+        const language = clean(repo.language);
+        const siteUrl = homepage || (repo.has_pages ? `https://tiagoolivoto.github.io/${repo.name}/` : null);
     
         let actionsHtml = '';
         if (siteUrl) actionsHtml += `<a class="link-btn" href="${siteUrl}" target="_blank" rel="noopener" data-key="repo-live-site">${trans['repo-live-site'] || 'Ver Site'}</a>`;
         actionsHtml += `<a class="link-btn ${siteUrl ? 'secondary' : ''}" href="${repo.html_url}" target="_blank" rel="noopener" data-key="repo-view-repo">${trans['repo-view-repo'] || 'Repositório'}</a>`;
 
-        let languageTag = repo.language ? `<span class="meta-badge language-badge" aria-label="Linguagem">${repo.language}</span>` : '';
+        let languageTag = language ? `<span class="meta-badge language-badge" aria-label="Linguagem">${language}</span>` : '';
     
         const formattedUpdateDate = DateFormatter.formatWithLabel(repo.updated_at, 'repo-last-update');
         
@@ -473,16 +511,14 @@ const GithubReposModule = {
     
         card.innerHTML = `
             <div class="project-top"><h3>${this.titleCase(repo.name)}</h3></div>
-            <p class="project-desc">${repo.description || (trans.no_description || 'Sem descrição.')}</p>
-            <div class="project-meta meta-icons">
-                <div class="meta-icons">
-                    <span class="meta-badge" aria-label="${repo.stargazers_count} estrelas">⭐ ${repo.stargazers_count}</span>
-                    <span class="meta-badge" aria-label="${repo.forks_count} forks">🍴 ${repo.forks_count}</span>
-                </div>
+            <p class="project-desc">${description || (trans.no_description || 'Sem descrição.')}</p>
+            ${(repo.topics || []).length ? `<div class="project-topics">${repo.topics.slice(0, 4).map(t => `<span class="topic-tag">${t}</span>`).join('')}</div>` : ''}
+            <div class="project-meta">
+                <span class="meta-badge" aria-label="${repo.stargazers_count} estrelas">⭐ ${repo.stargazers_count}</span>
+                <span class="meta-badge" aria-label="${repo.forks_count} forks">🍴 ${repo.forks_count}</span>
+                ${languageTag}
             </div>
-            <div class="project-meta">${(repo.topics || []).slice(0, 4).map(t => `<span class="topic-tag">${t}</span>`).join('')}</div>
-            <div class="project-meta" style="margin-top: auto;">${languageTag}</div>
-            <div class="project-meta" style="margin-top: auto;">${metaBottomHtml}</div>
+            <div class="project-updated">${metaBottomHtml}</div>
             <div class="actions">${actionsHtml}</div>`;
         return card;
     },
@@ -498,7 +534,12 @@ const GithubReposModule = {
     },
     // --- FIM CORREÇÃO ---
 
-    sortRepos: (arr) => [...arr].sort((a, b) => b.stargazers_count - a.stargazers_count || b.forks_count - a.forks_count || new Date(b.updated_at) - new Date(a.updated_at)),
+    // repositories with a description come first, then by stars, forks and last update
+    sortRepos: (arr) => {
+        const hasDesc = r => (r.description && r.description !== 'null') ? 1 : 0;
+        return [...arr].sort((a, b) => hasDesc(b) - hasDesc(a) || b.stargazers_count - a.stargazers_count ||
+            b.forks_count - a.forks_count || new Date(b.updated_at) - new Date(a.updated_at));
+    },
     render() {
         if (!this.config.listEl) return;
         this.config.listEl.innerHTML = '';
@@ -668,18 +709,38 @@ const scholarScript = (function() {
         requestAnimationFrame(animationStep);
     }
 
+    // The "since" key depends on the language/year of the SerpAPI query
+    // (e.g. "since_2020", "desde_2021"): take whatever key is not "all".
+    const sinceValue = (obj) => {
+        if (!obj) return undefined;
+        const key = Object.keys(obj).find(k => k !== 'all');
+        return key ? obj[key] : undefined;
+    };
+    let sinceYear = null;
+
+    function updateSinceLabels() {
+        if (!sinceYear) return;
+        const trans = (typeof translations !== 'undefined' && typeof currentLang !== 'undefined')
+                      ? translations[currentLang] : {};
+        const base = trans['metric-since'] || 'DESDE 2020';
+        document.querySelectorAll('[data-key="metric-since"]').forEach(el => {
+            el.textContent = /\d{4}/.test(base) ? base.replace(/\d{4}/, sinceYear) : `${base} ${sinceYear}`;
+        });
+    }
+
     function setScholarMetrics() {
         if (window.fallbackData?.scholarData?.profile) {
             const { table, graph } = window.fallbackData.scholarData.profile.cited_by;
-            // --- ALTERAÇÃO (Sugestão 3: Cache de DOM) ---
-            // Usa as referências cacheadas (UI.citTotal) em vez de chamadas de função (UI.citTotal())
-            UI.citTotal.dataset.target = table[0].citations.all;
-            UI.citPeriod.dataset.target = table[0].citations.since_2020;
-            UI.hTotal.dataset.target = table[1].h_index.all;
-            UI.hPeriod.dataset.target = table[1].h_index.since_2020;
-            UI.i10Total.dataset.target = table[2].i10_index.all;
-            UI.i10Period.dataset.target = table[2].i10_index.since_2020;
-            // --- FIM ALTERAÇÃO ---
+            const cit = table[0]?.citations, h = table[1]?.h_index, i10 = table[2]?.i10_index;
+            UI.citTotal.dataset.target = cit?.all;
+            UI.citPeriod.dataset.target = sinceValue(cit);
+            UI.hTotal.dataset.target = h?.all;
+            UI.hPeriod.dataset.target = sinceValue(h);
+            UI.i10Total.dataset.target = i10?.all;
+            UI.i10Period.dataset.target = sinceValue(i10);
+            const sinceKey = cit ? Object.keys(cit).find(k => k !== 'all') : null;
+            sinceYear = sinceKey ? (sinceKey.match(/\d{4}/) || [null])[0] : null;
+            updateSinceLabels();
             citationGraphData = graph || [];
         } else {
              console.error("Dados de fallback para métricas não encontrados.");
@@ -748,186 +809,159 @@ const scholarScript = (function() {
         return card;
     }
 
-function _animateChart(graphData, articles) {
-    const container = UI.chartContainer;
-    if (!container) return;
-
-    const trans = (typeof translations !== 'undefined' && typeof currentLang !== 'undefined') 
-                  ? translations[currentLang] 
-                  : {};
-
-    // --- NOVO CÓDIGO CRÍTICO: Lê o valor das variáveis CSS ---
-    // Esta função lê o valor RGBA/HEX/Nome da variável do CSS
-    const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'transparent';
-
-    const borderPlotColor = getCssVar('--borderplot');
-    const textColor = getCssVar('--textplot'); 
-    const textMutedColor = getCssVar('--text-muted');
-    // --- FIM NOVO CÓDIGO ---
-
-    const yearlyData = {};
-
-    (graphData || []).forEach(item => { yearlyData[item.year] = { citations: item.citations || 0, pubs: 0 }; });
-    (articles || []).forEach(article => {
-        const year = parseInt(article.year, 10);
-        if (year && yearlyData[year]) {
-            yearlyData[year].pubs++;
-        }
-    });
-
-    const sortedYears = Object.keys(yearlyData).map(Number).sort((a, b) => a - b);
-    if (sortedYears.length === 0) return;
-
-    const chartData = sortedYears.map(year => ({
-        year: year,
-        citations: yearlyData[year].citations || 0,
-        pubs: yearlyData[year].pubs || 0
-    }));
-
-    const isMobile = window.innerWidth < 768;
-    const maxCitation = Math.max(...chartData.map(d => d.citations), 0);
-    const maxPubs = Math.max(...chartData.map(d => d.pubs), 1);
-    const yAxisMin = maxCitation > 5 ? -maxCitation * 0.1 : -1;
-
-    const scaledPubSizes = chartData.map(d => Math.max(8, (d.pubs / maxPubs) * 40));
-    const finalYValues = chartData.map(d => d.citations);
-
-    const hoverTemplate = `<b>${trans['chart-hover-year'] || 'Ano'}: %{x}</b><br>` +
-                          `${trans['chart-hover-citations'] || 'Citações'}: <b>%{y}</b><br>` +
-                          `${trans['chart-hover-pubs'] || 'Publicações'}: <b>%{customdata.pubs}</b><extra></extra>`;
-
-    const layout = {
-        title: {
-            text: isMobile ? (trans['chart-title-mobile'] || 'Citações/Ano') : (trans['chart-title'] || 'Citações por Ano'),
-            x: 0.5, xanchor: 'center', y: 0.95, yanchor: 'top',
-            font: { size: isMobile ? 16 : 18, color: textColor }
-        },
-        paper_bgcolor: 'transparent',
-        plot_bgcolor: 'transparent',
-        font: { color: textMutedColor, family: 'inherit' },
-        dragmode: false,
-        xaxis: {
-            title: { text: trans['chart-xaxis-title'] || 'Ano de Publicação',
-            font: { size: isMobile ? 11 : 16, color: textColor} },
-            tickfont: {color: textColor},
-            gridcolor: borderPlotColor,
-            zeroline: false,
-            showline: true,
-            linecolor: borderPlotColor, 
-            tickvals: sortedYears,
-            ticktext: sortedYears,
-            fixedrange: true,
-            tickangle: isMobile ? -60 : 0,
-            automargin: true
-        },
-        yaxis: {
-            title: { text: trans['chart-yaxis-title'] || 'Número de Citações', 
-            font: { size: isMobile ? 11 : 16, color: textColor} },
-            tickfont: {color: textColor},
-            gridcolor: borderPlotColor,
-            zeroline: false,
-            showline: true,
-            linecolor: borderPlotColor, 
-            range: [yAxisMin,
-            maxCitation === 0 ? 10 : maxCitation * 1.15],
-            fixedrange: true, automargin: true
-        },
-        legend: {
-        font: {color: textColor}
-        },
-        margin: { l: isMobile ? 50 : 60, r: isMobile ? 20 : 40, b: isMobile ? 140 : 80, t: 60, pad: 4 },
-        hovermode: 'closest',
-        showlegend: false,
-        autosize: true
+    // ---------------------------------------------------------------------------
+    // Citations/publications chart: dependency-free SVG with two aligned panels
+    // (citations per year on top, publications per year below, same x axis).
+    // Hover shows the values of the year; click filters the publication list.
+    // ---------------------------------------------------------------------------
+    const niceStep = (max, ticks = 4) => {
+        if (max <= 0) return 1;
+        const raw = max / ticks;
+        const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        const norm = raw / mag;
+        const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+        return nice * mag;
     };
 
-    const config = { responsive: true, displaylogo: false, scrollZoom: false, modeBarButtonsToRemove: ['toImage', 'zoom2d', 'pan2d', 'select2d', 'lasso2d', 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 'resetScale2d', 'toggleSpikelines'] };
-    
-    const initialYValues = Array(sortedYears.length).fill(yAxisMin);
-
-    const bubbleTrace = {
-        x: chartData.map(d => d.year),
-        y: initialYValues,
-        customdata: chartData,
-        hovertemplate: hoverTemplate,
-        mode: 'markers',
-        marker: {
-            size: scaledPubSizes,
-            color: chartData.map(d => d.pubs),
-            opacity: 0,
-            colorscale: [['0.0', 'rgba(16, 185, 129, 0.4)'], ['1.0', 'rgba(16, 185, 129, 1.0)']],
-            showscale: true,
-            line: { color: 'rgba(11, 110, 78, 0.6)', width: 1 },
-            colorbar: {
-                title: trans['chart-colorbar-title'] || 'Publicações',
-                thickness: isMobile ? 12 : 10,
-                len: isMobile ? 0.8 : 0.9,
-                x: isMobile ? 0.5 : 1.05, xanchor: isMobile ? 'center' : 'left',
-                y: isMobile ? -0.5 : 0.5, yanchor: isMobile ? 'bottom' : 'middle',
-                orientation: isMobile ? 'h' : 'v',
-                outlinewidth: 0,
-                tickfont: { size: isMobile ? 10 : 9, color: textColor },
-                titlefont: { size: isMobile ? 12 : 10, color: textColor }
-            }
-        }
-    };
-
-    const lineTrace = {
-        x: chartData.map(d => d.year),
-        y: initialYValues,
-        type: 'scatter', mode: 'lines',
-        line: { color: getCssVar('--accent') || '#3b82f6', width: 2.5, shape: 'spline', smoothing: 0.8 },
-        hoverinfo: 'none'
-    };
-
-    container.innerHTML = '';
-    
-    // Certifique-se de que Plotly está carregado.
-    if (typeof Plotly === 'undefined') {
-        console.error("Plotly.js não está carregado. O gráfico não pode ser renderizado.");
-        return;
+    function buildChartData(graphData, articles) {
+        const years = {};
+        (graphData || []).forEach(g => { years[g.year] = { c: g.citations || 0, p: 0 }; });
+        (articles || []).forEach(a => {
+            const y = parseInt(a.year, 10);
+            if (y && years[y]) years[y].p++;
+        });
+        return Object.keys(years).map(Number).sort((a, b) => a - b)
+            .map(y => ({ year: y, c: years[y].c, p: years[y].p }));
     }
 
-    Plotly.newPlot(container.id, [lineTrace, bubbleTrace], layout, config).then(gd => {
-        gd.on('plotly_click', data => {
-            if (data.points.length > 0) {
-                const clickedYear = data.points[0].x;
-                activeYearFilter = (activeYearFilter === clickedYear) ? null : clickedYear;
-                if (UI.pubSearchInput) UI.pubSearchInput.value = '';
-                showingPubsCount = initialPubsToShow;
-                renderPublications();
-                updateFilterUI();
-            }
-        });
+    function renderSvgChart(graphData, articles) {
+        const container = UI.chartContainer;
+        if (!container) return;
+        const trans = (typeof translations !== 'undefined' && typeof currentLang !== 'undefined')
+                      ? translations[currentLang] : {};
+        const data = buildChartData(graphData, articles);
+        if (!data.length) {
+            container.innerHTML = `<p class="chart-empty">${trans['chart-no-data'] || 'Dados para o gráfico não disponíveis.'}</p>`;
+            return;
+        }
+        const locale = currentLang === 'pt' ? 'pt-BR' : (currentLang === 'es' ? 'es-ES' : 'en-US');
+        const fmt = v => Number(v).toLocaleString(locale);
 
-        Plotly.animate(container.id, {
-            data: [
-                { y: finalYValues },
-                { y: finalYValues, marker: { opacity: 1 } }
-            ],
-            traces: [0, 1],
-            layout: {}
-        }, {
-            transition: { duration: 2500, easing: 'cubic-in-out' },
-            frame: { duration: 2500, redraw: false }
-        });
-    });
-}
+        // Drawn at the container's real width (text stays ~12px on phones
+        // instead of a 760px drawing scaled down); redrawn on resize.
+        const W = Math.round(Math.max(300, Math.min(760, container.clientWidth || 760)));
+        const compact = W < 520;
+        const padL = compact ? 42 : 52, padR = compact ? 8 : 16;
+        const topC = 34, hC = compact ? 150 : 190;  // citations panel
+        const topP = topC + hC + 46, hP = compact ? 52 : 64;  // publications panel
+        const H = topP + hP + 30;
+        const n = data.length, plotW = W - padL - padR, step = plotW / n;
+        const bw = Math.min(44, step * 0.64);
+        const yearText = y => (step < 42 ? `'${String(y).slice(2)}` : y);
+        const maxC = Math.max(...data.map(d => d.c), 1);
+        const stepC = niceStep(maxC);
+        const topValC = Math.ceil(maxC / stepC) * stepC;
+        const maxP = Math.max(...data.map(d => d.p), 1);
+        const yC = v => topC + hC - (v / topValC) * hC;
+        const yP = v => topP + hP - (v / maxP) * hP;
+        const xMid = i => padL + step * i + step / 2;
 
+        let grid = '';
+        for (let v = 0; v <= topValC + 1e-9; v += stepC) {
+            grid += `<line class="chart-grid" x1="${padL}" x2="${W - padR}" y1="${yC(v)}" y2="${yC(v)}"/>` +
+                    `<text class="chart-tick" x="${padL - 8}" y="${yC(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+        }
+        grid += `<line class="chart-axis" x1="${padL}" x2="${W - padR}" y1="${topP + hP}" y2="${topP + hP}"/>`;
+
+        let bars = '';
+        data.forEach((d, i) => {
+            const x = xMid(i) - bw / 2;
+            const hc = Math.max(1, topC + hC - yC(d.c));
+            const hp = Math.max(d.p ? 2 : 0, topP + hP - yP(d.p));
+            const active = activeYearFilter === d.year ? ' is-active' : '';
+            bars += `<g class="chart-year${active}" data-year="${d.year}" tabindex="0" role="button"
+                        aria-label="${d.year}: ${fmt(d.c)} ${trans['chart-hover-citations'] || 'citações'}, ${d.p} ${trans['chart-hover-pubs'] || 'publicações'}">
+                <rect class="chart-hit" x="${padL + step * i}" y="${topC - 10}" width="${step}" height="${H - topC}"/>
+                <rect class="chart-bar-c" x="${x}" y="${topC + hC - hc}" width="${bw}" height="${hc}" rx="4"/>
+                <rect class="chart-bar-p" x="${x}" y="${topP + hP - hp}" width="${bw}" height="${hp}" rx="3"/>
+                ${d.p ? `<text class="chart-value" x="${xMid(i)}" y="${topP + hP - hp - 6}" text-anchor="middle">${d.p}</text>` : ''}
+                <text class="chart-year-label" x="${xMid(i)}" y="${topP + hP + 20}" text-anchor="middle">${yearText(d.year)}</text>
+            </g>`;
+        });
+        // direct label on the most recent citation bar
+        const last = data[data.length - 1];
+        const lastLabel = `<text class="chart-value chart-value-strong" x="${xMid(n - 1)}" y="${yC(last.c) - 8}" text-anchor="middle">${fmt(last.c)}</text>`;
+
+        const titleC = trans['chart-citations-per-year'] || 'Citações por ano';
+        const titleP = trans['chart-pubs-per-year'] || 'Publicações por ano';
+        const hint = trans['chart-click-hint'] || 'Clique em um ano para filtrar as publicações';
+
+        container.innerHTML = `
+            <svg class="scholar-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${titleC}; ${titleP}">
+                <text class="chart-panel-title" x="${padL}" y="${topC - 16}">${titleC}</text>
+                <text class="chart-panel-title" x="${padL}" y="${topP - 14}">${titleP}</text>
+                ${grid}${bars}${lastLabel}
+            </svg>
+            <div class="chart-tooltip" role="status" aria-live="polite"></div>
+            <p class="chart-hint">${hint}</p>`;
+
+        const svg = container.querySelector('svg');
+        const tip = container.querySelector('.chart-tooltip');
+        const showTip = (g) => {
+            const d = data.find(x => x.year === Number(g.dataset.year));
+            if (!d) return;
+            tip.innerHTML = `<strong>${d.year}</strong><span><i class="dot dot-c"></i>${fmt(d.c)} ${trans['chart-hover-citations'] || 'citações'}</span>` +
+                            `<span><i class="dot dot-p"></i>${d.p} ${trans['chart-hover-pubs'] || 'publicações'}</span>`;
+            const box = container.getBoundingClientRect();
+            const r = g.querySelector('.chart-bar-c').getBoundingClientRect();
+            let left = r.left - box.left + r.width / 2;
+            left = Math.max(70, Math.min(box.width - 70, left));
+            tip.style.left = `${left}px`;
+            tip.style.top = `${Math.max(0, r.top - box.top - 12)}px`;
+            tip.classList.add('show');
+        };
+        const hideTip = () => tip.classList.remove('show');
+        const select = (g) => {
+            const year = Number(g.dataset.year);
+            activeYearFilter = (activeYearFilter === year) ? null : year;
+            if (UI.pubSearchInput) UI.pubSearchInput.value = '';
+            showingPubsCount = initialPubsToShow;
+            renderPublications();
+            updateFilterUI();
+            svg.querySelectorAll('.chart-year').forEach(el =>
+                el.classList.toggle('is-active', Number(el.dataset.year) === activeYearFilter));
+        };
+        svg.querySelectorAll('.chart-year').forEach(g => {
+            g.addEventListener('mouseenter', () => showTip(g));
+            g.addEventListener('focus', () => showTip(g));
+            g.addEventListener('mouseleave', hideTip);
+            g.addEventListener('blur', hideTip);
+            g.addEventListener('click', () => select(g));
+            g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(g); } });
+        });
+        // grow animation (skipped when the user prefers reduced motion)
+        requestAnimationFrame(() => svg.classList.add('is-drawn'));
+
+        if (!container.dataset.resizeBound) {
+            container.dataset.resizeBound = '1';
+            let lastW = container.clientWidth, timer;
+            window.addEventListener('resize', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    if (Math.abs(container.clientWidth - lastW) < 24) return;
+                    lastW = container.clientWidth;
+                    renderSvgChart(citationGraphData, allArticles);
+                    container.querySelector('svg')?.classList.add('is-drawn');
+                }, 200);
+            });
+        }
+    }
     function renderInteractiveChart(graphData, articles) {
         // --- ALTERAÇÃO (Sugestão 3: Cache de DOM) ---
         const container = UI.chartContainer;
         // --- FIM ALTERAÇÃO ---
         if (!container) return;
-        if (typeof Plotly === 'undefined') {
-            setTimeout(() => renderInteractiveChart(graphData, articles), 250);
-            return;
-        }
-        if ((!graphData || graphData.length === 0) && (!articles || articles.length === 0)) {
-            container.innerHTML = `<div class="card" style="color: var(--text-muted);">${translations[currentLang]['chart-no-data'] || 'Dados para o gráfico não disponíveis.'}</div>`;
-            return;
-        }
-        _animateChart(graphData, articles);
+        renderSvgChart(graphData, articles);
     }
     
     function updateFilterUI() {
@@ -951,6 +985,9 @@ function _animateChart(graphData, articles) {
         } else {
             if (filterChip) filterChip.remove();
         }
+        // keep the chart highlight in sync with the year filter
+        document.querySelectorAll('.scholar-chart .chart-year').forEach(el =>
+            el.classList.toggle('is-active', Number(el.dataset.year) === activeYearFilter));
     }
 
     // VERSÃO CORRIGIDA (Opção 1: Corrigindo o JS)
@@ -1040,8 +1077,17 @@ function _animateChart(graphData, articles) {
         const clearBtn = UI.pubClearBtn;
         // --- FIM ALTERAÇÃO ---
         if (clearBtn) clearBtn.textContent = trans['clear-btn'] || 'Limpar';
-        
-        if (isIndexPage) {
+        updateSinceLabels();
+        // re-format the metric numbers for the new locale (6.119 -> 6,119)
+        if (UI.scholarMetrics) {
+            const loc = currentLang === 'pt' ? 'pt-BR' : (currentLang === 'es' ? 'es-ES' : 'en-US');
+            UI.scholarMetrics.forEach(el => {
+                const v = parseInt(el.dataset.target, 10);
+                if (!isNaN(v)) el.textContent = v.toLocaleString(loc);
+            });
+        }
+
+        if (isIndexPage && citationGraphData.length) {
             renderInteractiveChart(citationGraphData, allArticles);
         }
         
@@ -1126,18 +1172,12 @@ const ClipboardCopier = {
     init() {
         const emailToCopy = 'tiago.olivoto@ufsc.br';
 
-        const copyTriggers = [
-            document.getElementById('copy-email-link'),
-            document.getElementById('copy-email-footer')
-        ];
-
-        copyTriggers.forEach(trigger => {
-            if (trigger) {
-                trigger.addEventListener('click', (event) => {
-                    event.preventDefault(); 
-                    this.copyToClipboard(emailToCopy);
-                });
-            }
+        // delegated: the footer is injected asynchronously, so its link may not exist yet
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest('#copy-email-link, #copy-email-footer');
+            if (!trigger) return;
+            event.preventDefault();
+            this.copyToClipboard(emailToCopy);
         });
     },
 
@@ -1231,8 +1271,10 @@ const LanguageManager = {
 
         })
         .catch(error => {
-            console.error("FALHA CRÍTICA AO CARREGAR ARQUIVOS JSON:", error);
-            document.body.innerHTML = '<div style="color:red; padding: 20px;">Erro crítico: Não foi possível carregar dados essenciais (traduções ou fallback). Verifique o console.</div>';
+            // The page already contains the Portuguese text, so keep it usable
+            // (static content stays visible) instead of replacing the whole body.
+            console.error("Falha ao carregar translations.json/fallback-data.json:", error);
+            document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
         });
     },
     
@@ -1410,6 +1452,13 @@ const LanguageManager = {
 window.toggleLanguage = () => LanguageManager.toggleLanguage();
 window.toggleTheme = () => ThemeManager.toggleTheme(); 
 window.setLanguage = (lang) => LanguageManager.setLanguage(lang); // Expõe setLanguage para chamadas diretas (ex: seletor de 3 bandeiras)
+// Re-applies the current language to content inserted later (e.g. the footer)
+window.applyTranslations = (root = document) => {
+    if (typeof translations === 'undefined' || !window.currentLang) return;
+    const t = translations[window.currentLang] || {};
+    root.querySelectorAll('[data-key]').forEach(el => { if (t[el.dataset.key]) el.innerHTML = t[el.dataset.key]; });
+    if (window.pageSetupScript) window.pageSetupScript.renderAll();
+};
 
 // ... (Restante do código inalterado, como App, initializePageComponents, e DOMContentLoaded) ...
 
@@ -1518,9 +1567,7 @@ const App = {
         if (this.UI.timeline) {
             this.UI.timeline.addEventListener('click', this._handleTimelineToggle.bind(this));
         }
-        if (this.UI.copyEmailLink) {
-            this.UI.copyEmailLink.addEventListener('click', this._handleEmailCopy.bind(this));
-        }
+        // e-mail copy is handled by ClipboardCopier (a second listener here showed two toasts)
     },
 
     // --- Manipuladores de Eventos (Handlers) ---
@@ -1595,8 +1642,38 @@ const App = {
 // Inicialização Centralizada dos Módulos
 // --- ALTERAÇÃO: Simplificada, chamada após carregamento dos JSONs ---
 // =================================================================================
+// =================================================================================
+// Módulo: Números de destaque no topo (citações, índice h, publicações, repositórios)
+// Valores lidos do fallback-data.json; o HTML já traz valores estáticos como reserva.
+// =================================================================================
+const HeroStats = {
+    init() {
+        const box = document.querySelector('.hero-stats');
+        const fd = window.fallbackData;
+        if (!box || !fd) return;
+        const table = fd.scholarData?.profile?.cited_by?.table || [];
+        const values = {
+            citations: table[0]?.citations?.all,
+            hindex: table[1]?.h_index?.all,
+            pubs: (fd.scholarData?.articles || []).length || undefined,
+            repos: (fd.githubRepos || []).length || undefined
+        };
+        this.values = values;
+        this.render();
+        if (window.AppEvents) window.AppEvents.on('languageChanged', () => this.render());
+    },
+    render() {
+        const locale = window.currentLang === 'pt' ? 'pt-BR' : (window.currentLang === 'es' ? 'es-ES' : 'en-US');
+        document.querySelectorAll('.hero-stats [data-stat]').forEach(el => {
+            const v = this.values?.[el.dataset.stat];
+            if (v !== undefined && v !== null) el.textContent = Number(v).toLocaleString(locale);
+        });
+    }
+};
+
 function initializePageComponents() {
     console.log("initializePageComponents: Iniciando módulos..."); // Log para depuração
+    HeroStats.init();
     
     // Inicializações de módulos que NÃO dependem do HTML específico (ex: Contato, Navegação)
     ParticleBackground.init();
@@ -1663,9 +1740,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const duration = parseInt(carousel.getAttribute('duration')) || 7000;
 
     const updateCarousel = (index) => {
-      ul.scrollLeft = slides[index].offsetLeft;
+      ul.scrollTo({ left: slides[index].offsetLeft - ul.offsetLeft, behavior: 'smooth' });
       bullets.forEach((bullet, i) => {
-        bullet.style.background = i === index ? '#ccc' : '#fff';
+        bullet.classList.toggle('active', i === index);
+        bullet.setAttribute('aria-current', i === index ? 'true' : 'false');
       });
     };
 
@@ -1690,8 +1768,16 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     });
 
-    // Autoplay
-    setInterval(nextSlide, duration);
+    // Autoplay: paused on hover/focus, while off-screen or with the tab hidden,
+    // and disabled when the user prefers reduced motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let paused = false, inView = false;
+    carousel.addEventListener('mouseenter', () => { paused = true; });
+    carousel.addEventListener('mouseleave', () => { paused = false; });
+    carousel.addEventListener('focusin', () => { paused = true; });
+    carousel.addEventListener('focusout', () => { paused = false; });
+    new IntersectionObserver(entries => { inView = entries[0].isIntersecting; }, { threshold: 0.3 }).observe(carousel);
+    setInterval(() => { if (!paused && inView && !document.hidden) nextSlide(); }, duration);
   });
 });
 

@@ -41,6 +41,11 @@ const renderTags = (tags) => {
 const getTranslation = (key, lang = window.currentLang || 'pt') => {
     return window.translations?.[lang]?.[key] || key;
 };
+
+// Localized post field (title/excerpt/content) with fallback: posts are written
+// in pt and en only, so Spanish falls back to English, then Portuguese.
+const postField = (post, field, lang = window.currentLang || 'pt') =>
+    post[`${field}_${lang}`] || post[`${field}_en`] || post[`${field}_pt`] || '';
 function setupSearchAndFilter() {
     const searchInput = document.getElementById("post-search");
     const clearBtn = document.getElementById("post-clear-btn");
@@ -49,13 +54,11 @@ function setupSearchAndFilter() {
 
     const applyFilter = (term) => {
         const lowerTerm = term.toLowerCase();
-        const lang = window.currentLang || 'pt';
-        const titleKey = `title_${lang}`;
-        const excerptKey = `excerpt_${lang}`;
 
         filteredPosts = allPosts.filter((p) =>
-            p[titleKey].toLowerCase().includes(lowerTerm) ||
-            p[excerptKey].toLowerCase().includes(lowerTerm)
+            postField(p, 'title').toLowerCase().includes(lowerTerm) ||
+            postField(p, 'excerpt').toLowerCase().includes(lowerTerm) ||
+            (p.tags || []).some(t => t.toLowerCase().includes(lowerTerm))
         );
 
         // Se estiver na index, redefine a contagem de visualização para o início
@@ -79,8 +82,9 @@ function setupSearchAndFilter() {
 }
 
 const formatDate = (dateStr) => {
-    const lang = window.currentLang === 'en' ? 'en-US' : 'pt-BR';
-    const date = new Date(dateStr);
+    const lang = window.currentLang === 'en' ? 'en-US' : (window.currentLang === 'es' ? 'es-ES' : 'pt-BR');
+    // "YYYY-MM-DD" is parsed as UTC midnight, which shows the previous day in Brazil
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(`${dateStr}T12:00:00`) : new Date(dateStr);
     return date.toLocaleDateString(lang, {
         year: "numeric",
         month: "long",
@@ -92,23 +96,21 @@ const formatDate = (dateStr) => {
 
 const renderPostCard = (post) => {
     const lang = window.currentLang || 'pt';
-    const titleKey = `title_${lang}`;
-    const excerptKey = `excerpt_${lang}`;
-    const readMoreText = getTranslation('read-more', lang);
+    const title = postField(post, 'title', lang);
+    const readMoreText = getTranslation('read-post', lang);
 
-    // CHAME A FUNÇÃO renderTags AQUI
-    const tagsHtml = renderTags(post.tags); // Assume que 'post.tags' existe agora
-    
+    const tagsHtml = renderTags(post.tags);
+
     return `
-        <div class="post-card">
-            ${post.image ? `<div class="post-image"><img src="${post.image}" alt="${post[titleKey]}"></div>` : ""}
+        <article class="post-card">
+            ${post.image ? `<a class="post-image" href="post.html?id=${post.id}" tabindex="-1" aria-hidden="true"><img src="${post.image}" alt="" loading="lazy" decoding="async"></a>` : ""}
             <div class="post-content">
-                <h3>${post[titleKey]}</h3>
+                <h3><a href="post.html?id=${post.id}">${title}</a></h3>
                 <p class="post-date">${formatDate(post.date)}</p>
-                ${tagsHtml} <p class="post-excerpt">${post[excerptKey]}</p>
+                ${tagsHtml} <p class="post-excerpt">${postField(post, 'excerpt', lang)}</p>
                 <a href="post.html?id=${post.id}" class="read-more-btn">${readMoreText} →</a>
             </div>
-        </div>
+        </article>
     `;
 };
 
@@ -237,9 +239,9 @@ if (UI.seeAllLink) {
 
 const renderFullPost = (post) => {
     const lang = window.currentLang || 'pt';
-    const titleKey = `title_${lang}`;
-    const contentKey = `content_${lang}`;
     const backKey = 'back-to-all-posts';
+    const title = postField(post, 'title', lang);
+    const content = postField(post, 'content', lang);
     const backText = getTranslation(backKey) || '← Ver todos os posts';
 
     // 1. CHAMA A FUNÇÃO AUXILIAR DE TAGS
@@ -247,12 +249,12 @@ const renderFullPost = (post) => {
 
     return `
         <article class="full-post">
-            <h1>${post[titleKey]}</h1>
+            <h1>${title}</h1>
             <small>${formatDate(post.date)}</small>
-            
-            ${tagsHtml} ${post.image ? `<img src="${post.image}" alt="${post[titleKey]}" class="full-post-image">` : ""}
+
+            ${tagsHtml} ${post.image ? `<img src="${post.image}" alt="" class="full-post-image">` : ""}
             <div class="post-body">
-                ${post[contentKey] || `<p>${getTranslation('full-content-not-available') || 'Conteúdo completo não disponível.'}</p>`}
+                ${content || `<p>${getTranslation('full-content-not-available') || 'Conteúdo completo não disponível.'}</p>`}
             </div>
             <div class="back-to-home-container">
                 <a 
@@ -281,13 +283,9 @@ async function renderPostsPage() {
     const searchVal = searchInput?.value.toLowerCase() || '';
     
     if (searchVal) {
-        const lang = window.currentLang || 'pt';
-        const titleKey = `title_${lang}`;
-        const excerptKey = `excerpt_${lang}`;
-        
         listToRender = allPosts.filter((p) =>
-            p[titleKey].toLowerCase().includes(searchVal) ||
-            p[excerptKey].toLowerCase().includes(searchVal)
+            postField(p, 'title').toLowerCase().includes(searchVal) ||
+            postField(p, 'excerpt').toLowerCase().includes(searchVal)
         );
     }
     
@@ -299,28 +297,8 @@ async function renderPostsPage() {
     if (UI.shownCountEl) UI.shownCountEl.classList.add('hidden'); // Oculta a contagem
     if (UI.seeAllLink) UI.seeAllLink.classList.add('hidden');    // Oculta o link "Ver Todos"
     
-    // 4. Lógica de busca e limpar (mantida)
-    if (searchInput && clearBtn) {
-        const handleSearch = (term) => {
-            const lowerTerm = term.toLowerCase();
-            const lang = window.currentLang || 'pt';
-            const titleKey = `title_${lang}`;
-            const excerptKey = `excerpt_${lang}`;
-
-            const filtered = allPosts.filter((p) =>
-                p[titleKey].toLowerCase().includes(lowerTerm) ||
-                p[excerptKey].toLowerCase().includes(lowerTerm)
-            );
-            container.innerHTML = filtered.map(renderPostCard).join("");
-        };
-
-        searchInput.addEventListener("input", (e) => handleSearch(e.target.value));
-
-        clearBtn.addEventListener("click", () => {
-            searchInput.value = "";
-            container.innerHTML = allPosts.map(renderPostCard).join(""); // Renderiza o completo
-        });
-    }
+    // 4. Busca/limpar: registrados uma única vez por setupSearchAndFilter()
+    //    (registrar aqui também duplicava os listeners a cada troca de idioma)
 }
 
 
@@ -343,6 +321,10 @@ async function renderSinglePostPage() {
 // --- Ponto de Entrada Principal CORRIGIDO ---
 
 document.addEventListener("DOMContentLoaded", async () => {
+    // Pages that load utils.js initialize posts through PostsModule.init() once the
+    // translations are ready; running here as well initialized everything twice
+    // (e.g. "Mostrar mais" added 6 posts instead of 3).
+    if (typeof initializePageComponents === 'function') return;
     // 1. Carrega e ordena todos os posts uma única vez no DOMContentLoaded.
     allPosts = (await loadPosts()).sort((a, b) => new Date(b.date) - new Date(a.date));
     filteredPosts = allPosts; 

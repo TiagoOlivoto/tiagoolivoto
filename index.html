@@ -9,7 +9,51 @@
     <meta name="keywords" id="meta-keywords" content="genética, melhoramento, biometria, machine learning, NEPEM, Linhaça, metan, pliman, plimanshiny, R ">
     <meta name="author" content="Tiago Olivoto">
     <meta name="google-site-verification" content="nfoEwVQ8Ln3F7m66zG3-P2TByH8jzyvs8iXEGwqVzKM" />
+    <meta name="theme-color" content="#0f172a">
+    <link rel="canonical" href="https://olivoto.com.br/">
+
+    <!-- Social previews (WhatsApp, LinkedIn, X, ...) -->
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Tiago Olivoto">
+    <meta property="og:title" content="Tiago Olivoto — Melhoramento de Plantas, Biometria e Fenotipagem">
+    <meta property="og:description" content="Professor da UFSC, líder do NEPEM e desenvolvedor dos pacotes R metan, pliman e plimanshiny.">
+    <meta property="og:url" content="https://olivoto.com.br/">
+    <meta property="og:image" content="https://avatars.githubusercontent.com/TiagoOlivoto?s=600">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="es_ES">
+    <meta name="twitter:card" content="summary">
+
+    <!-- Structured data for search engines -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Tiago Olivoto",
+      "url": "https://olivoto.com.br/",
+      "image": "https://avatars.githubusercontent.com/TiagoOlivoto?s=600",
+      "jobTitle": "Professor Associado",
+      "worksFor": { "@type": "CollegeOrUniversity", "name": "Universidade Federal de Santa Catarina (UFSC)" },
+      "alumniOf": [
+        { "@type": "CollegeOrUniversity", "name": "Universidade Federal de Santa Maria (UFSM)" },
+        { "@type": "CollegeOrUniversity", "name": "Universidade do Oeste de Santa Catarina (UNOESC)" }
+      ],
+      "knowsAbout": ["Melhoramento de plantas", "Biometria", "Estatística experimental", "Fenotipagem de alto rendimento", "R", "metan", "pliman"],
+      "sameAs": [
+        "http://lattes.cnpq.br/2432360896340086",
+        "https://scholar.google.com/citations?user=QjxIJkcAAAAJ",
+        "https://orcid.org/0000-0002-0241-9636",
+        "https://github.com/TiagoOlivoto",
+        "https://www.linkedin.com/in/olivoto/",
+        "https://www.researchgate.net/profile/Tiago-Olivoto"
+      ]
+    }
+    </script>
+
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔬</text></svg>">
+    <link rel="preconnect" href="https://avatars.githubusercontent.com">
+    <link rel="preload" as="fetch" href="translations.json" crossorigin>
+    <link rel="preload" as="fetch" href="fallback-data.json" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -32,7 +76,7 @@
     
     <header>
         <div class="hero-content">
-            <img src="https://avatars.githubusercontent.com/TiagoOlivoto" alt="Tiago Olivoto" class="avatar" width="280" height="280" loading="lazy" decoding="async">
+            <img src="https://avatars.githubusercontent.com/TiagoOlivoto?s=560" alt="Tiago Olivoto" class="avatar" width="280" height="280" fetchpriority="high" decoding="async">
             <h1 id="hero-name">Tiago Olivoto</h1>
             <p class="subtitle" id="subtitle"></p>
             <div class="social-icons-hero reveal">
@@ -51,17 +95,27 @@
             <a href="https://www.linkedin.com/in/olivoto/" target="_blank" rel="noopener" aria-label="LinkedIn">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
             </a>
-            <a href="https://www.researchgate.net/profile/Tiago-Olivoto" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <a href="https://www.researchgate.net/profile/Tiago-Olivoto" target="_blank" rel="noopener" aria-label="ResearchGate">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M96 96L96 544L544 544L544 96L96 96zM358.2 430.4C351.6 433.4 325 436.4 308.2 416.2C299 405.6 282.9 382.9 266 352.6C257.1 352.6 251.3 352.6 244.6 352L244.6 398.4C244.6 421.9 250.6 419.6 270.4 422.3L270.4 430.4C263.5 430.1 247.3 429.6 234.8 429.6C221.7 429.6 208.7 430.2 201.2 430.4L201.2 422.3C216.7 419.4 223.2 421 223.2 398.4L223.2 289C223.2 266.4 216.8 268 201.2 265.1L201.2 257C227 258 254.3 256.4 272.1 256.4C303.8 256.4 328 270.8 328 302C328 323.1 311.3 344.2 288.8 349.5C302.4 373.7 318.8 395.1 331 408.4C338.2 416.2 348.2 423.1 358.2 423.1L358.2 430.4zM381.1 295.4C357.8 295.4 348.9 279.7 348.9 263.2L348.9 231C348.9 218.8 357.7 200.6 382.9 200.6C408.1 200.6 413.3 218.5 413.3 218.5L402.6 225.7C402.6 225.7 397.1 213.2 382.9 213.2C375 213.2 363.2 220.5 363.2 232.9L363.2 259.7C363.2 273.1 369.8 283 381.1 283C395.2 283 402.6 272.1 402.6 256.2L384.7 256.2L384.7 245.5L415.1 245.5C415.1 266 419.8 295.4 381.1 295.4zM264.6 340.1C255.2 340.1 251 339.8 244.6 339.3L244.6 269.6C251 269 259.6 269 267.1 269C290.4 269 304.3 281.2 304.3 303.5C304.3 325.4 289.3 340.1 264.6 340.1z"/></svg>
             </a>
         </div>
+            <div class="hero-cta reveal">
+                <a href="#publicacoes" class="cta-btn primary" data-key="hero-cta-pubs">Ver publicações</a>
+                <a href="#contato" class="cta-btn secondary" data-key="hero-cta-contact">Entrar em contato</a>
+            </div>
+            <dl class="hero-stats reveal" aria-label="Indicadores">
+                <div><dt data-key="stat-citations">citações</dt><dd data-stat="citations">6.119</dd></div>
+                <div><dt data-key="stat-hindex">índice h</dt><dd data-stat="hindex">32</dd></div>
+                <div><dt data-key="stat-pubs">publicações</dt><dd data-stat="pubs">169</dd></div>
+                <div><dt data-key="stat-repos">repositórios</dt><dd data-stat="repos">40</dd></div>
+            </dl>
         </div>
     </header>
 
     <nav>
         <div class="nav-container">
             <div class="nav-col-left">
-                <img src="https://avatars.githubusercontent.com/TiagoOlivoto" alt="Avatar de Olivoto" class="nav-avatar">
+                <img src="https://avatars.githubusercontent.com/TiagoOlivoto?s=560" alt="" class="nav-avatar" width="45" height="45" loading="lazy">
             </div>
 
             <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
@@ -91,17 +145,17 @@
         <section id="sobre" class="section">
             <h2 class="reveal" data-key="about-title">Sobre Mim</h2>
             <div class="card reveal">
-                    <p data-key="about-p1"></p>
-                    <p data-key="about-p2"></p>
+                    <p data-key="about-p1">Sou Engenheiro Agrônomo (2014), Mestre em Agronomia (2017) e Doutor em Agronomia com ênfase em Melhoramento de Plantas e Estatística Experimental (2020) pela Universidade Federal de Santa Maria. Atualmente, sou Professor Associado do Departamento de Fitotecnia da Universidade Federal de Santa Catarina (UFSC), onde lidero o Programa de Melhoramento de Linho no âmbito do NEPEM/UFSC. Minha pesquisa concentra-se em Estatística Experimental, Biometria e Fenotipagem de Alto Rendimento aplicada ao Melhoramento de Plantas. Também atuo como Editor Associado da Ciência Rural e do Brazilian Journal of Biometrics.</p>
+                    <p data-key="about-p2">Sou o desenvolvedor e mantenedor dos pacotes R metan, dedicado à análise, visualização e geração de relatórios de ensaios multiambientais; pliman, projetado para análise de imagens de plantas, quantificação de doenças e medição de objetos; e plimanshiny, um aplicativo Shiny que estende o pliman com uma interface gráfica amigável para fenotipagem de alto rendimento. Por dois anos consecutivos, fui listado entre os pesquisadores mais influentes da UFSC (12º em 2023 e 2º em 2024) de acordo com o levantamento da Elsevier.</p>
             </div>
         </section>
 
         <section id="experiencia" class="section">
             <h2 class="reveal" data-key="expertise-title">Áreas de Atuação</h2>
             <div class="grid stagger-children">
-                <div class="card reveal"><span class="icon" role="img" aria-label="Melhoramento">🌱</span><h3 data-key="exp-title1"></h3><p data-key="exp-desc1"></p></div>
-                <div class="card reveal"><span class="icon" role="img" aria-label="Computador">💻</span><h3 data-key="exp-title2"></h3><p data-key="exp-desc2"></p></div>
-                    <div class="card reveal"><span class="icon" role="img" aria-label="DNA">📊</span><h3 data-key="exp-title3"></h3><p data-key="exp-desc3"></p></div>
+                <div class="card reveal"><span class="icon" role="img" aria-label="Melhoramento">🌱</span><h3 data-key="exp-title1">Melhoramento de Plantas</h3><p data-key="exp-desc1">Líder do Programa de Melhoramento do Linho do Núcleo de Estudos e Pesquisas em Experimentação e Melhoramento Vegetal da UFSC.</p></div>
+                <div class="card reveal"><span class="icon" role="img" aria-label="Computador">💻</span><h3 data-key="exp-title2">Softwares e Ferramentas</h3><p data-key="exp-desc2">Experiência em softwares estatísticos como R, GENES, e SAS para Análise de dados genéticos e estatísticos com modelos biométricos, cobrindo desde estatística experimental e biometria até análises multivariadas e estimação de parâmetros genéticos.</p></div>
+                    <div class="card reveal"><span class="icon" role="img" aria-label="DNA">📊</span><h3 data-key="exp-title3">Genética Quantitativa e Biometria</h3><p data-key="exp-desc3">Desenvolvimento e aplicação de índices de estabilidade e performance, índices de seleção baseado em ideótipos e análise de ensaios multi-ambientes. Análise e modelagem de características complexas, estimação de parâmetros genéticos e predição de valores genéticos para otimizar programas de melhoramento.</p></div>
             </div>
         </section>
     
@@ -111,45 +165,45 @@
                     <div class="timeline-item reveal"><div class="timeline-dot"></div><div class="timeline-content card">
                         <div class="timeline-header">
                             <div>
-                                <div class="timeline-date" data-key="edu-date1"></div>
-                                <h3 data-key="edu-title1"></h3>
+                                <div class="timeline-date" data-key="edu-date1">2017 - 2019</div>
+                                <h3 data-key="edu-title1">Doutorado em Agronomia</h3>
                                 <p>Universidade Federal de Santa Maria (UFSM)</p>
                             </div>
                         </div>
-                        <p class="small-muted" data-key="edu-advisor1"></p>
-                        <div class="timeline-details" data-key="edu-desc1"></div>
+                        <p class="small-muted" data-key="edu-advisor1"><strong>Orientador:</strong> Prof. Alessandro Dal'Col Lúcio.</p>
+                        <div class="timeline-details" data-key="edu-desc1">Em minha tese, eu proponho novos métodos para analisar a interação genótipo-ambiente (IGA) no melhoramento de plantas. Eu introduzi o índice WAASB, uma nova medida quantitativa para avaliar a estabilidade genotípica de forma precisa. Além dele, desenvolvi o índice de superioridade WAASBY, que pondera estabilidade (WAASB) e performance média (Y) para a seleção simultânea. Para permitir a seleção baseada em múltiplos caracteres, estendi esses índices no MTSI (Índice de Estabilidade Multicaracterística). Todas essas novas metodologias foram implementadas e disponibilizadas no pacote metan para o software R, que eu desenvolvo.</div>
                         <button class="toggle-details-btn" data-key="toggle-details-more">Ver mais</button>
                     </div></div>
                     <div class="timeline-item reveal"><div class="timeline-dot"></div><div class="timeline-content card">
                         <div class="timeline-header">
                             <div>
-                                <div class="timeline-date" data-key="edu-date2"></div>
-                                <h3 data-key="edu-title2"></h3>
+                                <div class="timeline-date" data-key="edu-date2">2015 - 2016</div>
+                                <h3 data-key="edu-title2">Mestrado</h3>
                                 <p>Universidade Federal de Santa Maria (UFSM)</p>
                             </div>
                         </div>
-                        <p class="small-muted" data-key="edu-advisor2"></p>
-                        <div class="timeline-details" data-key="edu-desc2"></div>
+                        <p class="small-muted" data-key="edu-advisor2"><strong>Orientador:</strong> Prof. Velci Queiróz de Souza.</p>
+                        <div class="timeline-details" data-key="edu-desc2">Minha dissertação investigou como diferentes métodos de organização de dados podem superestimar a correlação e aumentar a multicolinearidade em análises de regressão múltipla, como a Análise de Trilha (Path Analysis) em traços de milho. Demonstrei que o uso de valores médios amostrais (versus observações individuais) inflaciona o coeficiente de correlação de Pearson ($r$), elevando a multicolinearidade e reduzindo a acurácia dos coeficientes de trilha. Concluo que o uso das observações individuais é crucial para garantir a validade estatística. Propus um método simples que comprovadamente reduz a multicolinearidade da matriz e aprimora a precisão da Path Analysis, além de determinar que 210 plantas são suficientes para estimar $r$ com alta confiabilidade (95% IC bootstrap).</div>
                         <button class="toggle-details-btn" data-key="toggle-details-more">Ver mais</button>
                     </div></div>
                     <div class="timeline-item reveal"><div class="timeline-dot"></div><div class="timeline-content card">
                         <div class="timeline-header">
                             <div>
-                            <div class="timeline-date" data-key="edu-date3"></div>
-                                <h3 data-key="edu-title3"></h3>
+                            <div class="timeline-date" data-key="edu-date3">2010 - 2014</div>
+                                <h3 data-key="edu-title3">Graduação em Agronomia</h3>
                                 <p>Universidade do Oeste de Santa Catarina (UNOESC)</p>
                             </div>
                         </div>
-                        <p class="small-muted" data-key="edu-advisor3"></p>
-                        <div class="timeline-details" data-key="edu-desc3"></div>
+                        <p class="small-muted" data-key="edu-advisor3"><strong>Orientador:</strong> Profa. Tamara Pereira Felício.</p>
+                        <div class="timeline-details" data-key="edu-desc3">Meu Trabalho de Conclusão de curso Este trabalho avaliou o impacto da suplementação de enxofre elementar em cobertura e de diferentes fracionamentos da dose recomendada de nitrogênio (N) na produtividade e na qualidade tecnológica dos grãos de trigo. Demonstrei que o fracionamento do N em duas ou três aplicações, com a primeira no afilhamento, resultou em um aumento de 25% na produtividade, devido ao maior número de afilhos e espigas. A suplementação de enxofre, embora não tenha alterado o rendimento, melhorou significativamente a qualidade tecnológica dos grãos, como evidenciado pela redução da relação P/L e o aumento da tolerância da massa.</div>
                         <button class="toggle-details-btn" data-key="toggle-details-more">Ver mais</button>
                     </div></div>
             </div>
         </section>
 
         <section id="projetos" class="section" aria-labelledby="projetos-title">
-            <h2 class="reveal" data-key="projects-title"></h2>
-            <p class="section-intro reveal" data-key="projects-intro"></p>
+            <h2 class="reveal" data-key="projects-title">Projetos & Repositórios</h2>
+            <p class="section-intro reveal" data-key="projects-intro">Abaixo estão alguns dos meus repositórios públicos, tanto do meu perfil pessoal quanto do @NEPEM-UFSC no github.</p>
             <div class="sidebar">
                 <div class="controls reveal">
                     <input id="project-search" aria-label="Buscar repositório" data-key-placeholder="search-placeholder">
@@ -162,7 +216,7 @@
                     <div class="small-muted" id="shown-count">—</div>
                     <div class="center">
                         <button id="toggle-more" class="link-btn" data-key="show-more">Mostrar mais</button>
-                        <a href="projetos.html" class="link-btn secondary" data-key="see-all-projects"></a>
+                        <a href="projetos.html" class="link-btn secondary" data-key="see-all-projects">Ver Todos os Projetos</a>
                     </div>
                 </div>
             </div>
@@ -170,7 +224,7 @@
     
         <section id="publicacoes" class="section">
             <h2 class="reveal" data-key="publications-title">Publicações e Citações</h2>
-            <p class="section-intro reveal" data-key="publications-intro"></p>
+            <p class="section-intro reveal" data-key="publications-intro">Minha produção científica foca no desenvolvimento e aperfeiçoamento de métodos e índices de seleção no melhoramento de plantas e no desenvolvimento de ferramentas de fenotipagem de alto rendimento.</p>
             <div class="card reveal scholar-summary-card">
                 <div class="scholar-header">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
@@ -214,7 +268,7 @@
                 <div class="small-muted" id="pubs-shown-count">—</div>
                 <div class="center">
                     <button id="pubs-toggle-more" class="link-btn" data-key="show-more">Mostrar mais</button>
-                    <a href="publicacoes.html" class="link-btn secondary" data-key="see-all-publications"></a>
+                    <a href="publicacoes.html" class="link-btn secondary" data-key="see-all-publications">Ver Todas as Publicações</a>
                 </div>
             </div>
         </section>
@@ -241,41 +295,41 @@
         <section id="nepem" class="section">
                 <div class="feature-section reveal card">
                     <div class="feature-logo" role="img" aria-label="Logo NEPEM">
-                        <img src="./imgs/nepem.svg" alt="Logo NEPEM">
+                        <img src="imgs/nepem.webp" alt="Logo NEPEM" width="107" height="160" loading="lazy" decoding="async">
                     </div>
                     <div class="feature-content">
                         <h3>Núcleo de Estudos e Pesquisas em Experimentação e Melhoramento Vegetal (NEPEM)</h3>
-                        <p data-key="nepem-desc"></p>
+                        <p data-key="nepem-desc">O NEPEM é um Núcleo vinculado ao Departamento de Fitotecnia do Centro de Ciências Agrárias da Universidade Federal de Santa Catarina, campus Florianópolis. O Núcleo é dedicado ao melhoramento genético e à experimentação de campo de linhaça na costa sul do Brasil. Também nos destacamos no desenvolvimento de aplicativos e modelos de fenotipagem digital de alto rendimento, utilizando Inteligência Artificial, Sensoriamento Proximal e Remoto</p>
                         <ul class="feature-list">
-                            <li data-key="nepem-item1"></li>
-                            <li data-key="nepem-item2"></li>
-                            <li data-key="nepem-item3"></li>
+                            <li data-key="nepem-item1">Pesquisa em melhoramento do linho</li>
+                            <li data-key="nepem-item2">Desenvolvimento de ferramentas computacionais voltadas à Agronomia/Melhoramento</li>
+                            <li data-key="nepem-item3">Colaboração em projetos multidisciplinares</li>
                         </ul>
                     <div class="carousel" duration="3000">
                         <ul tabindex="0">
                             <li id="c1_slide1">
-                                <img src="/imgs/img1.png" alt="Image 1">
+                                <img src="imgs/img1.webp" alt="NEPEM — foto 1" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide2">
-                                <img src="/imgs/img2.png" alt="Image 2">
+                                <img src="imgs/img2.webp" alt="NEPEM — foto 2" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide3">
-                                <img src="/imgs/img3.png" alt="Image 3">
+                                <img src="imgs/img3.webp" alt="NEPEM — foto 3" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide4">
-                                <img src="/imgs/img4.png" alt="Image 4">
+                                <img src="imgs/img4.webp" alt="NEPEM — foto 4" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide5">
-                                <img src="/imgs/img5.png" alt="Image 5">
+                                <img src="imgs/img5.webp" alt="NEPEM — foto 5" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide6">
-                                <img src="/imgs/img6.jpeg" alt="Image 6">
+                                <img src="imgs/img6.webp" alt="NEPEM — foto 6" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide7">
-                                <img src="/imgs/img7.jpeg" alt="Image 7">
+                                <img src="imgs/img7.webp" alt="NEPEM — foto 7" loading="lazy" decoding="async">
                             </li>
                             <li id="c1_slide8">
-                                <img src="/imgs/img8.jpeg" alt="Image 8">
+                                <img src="imgs/img8.webp" alt="NEPEM — foto 8" loading="lazy" decoding="async">
                             </li>
                         </ul>
                         <ol>
@@ -288,8 +342,8 @@
                             <li><a href="#c1_slide7"></a></li>
                             <li><a href="#c1_slide8"></a></li>
                         </ol>
-                        <div class="prev">&lsaquo;</div>
-                        <div class="next">&rsaquo;</div>
+                        <button type="button" class="prev" aria-label="Anterior">&lsaquo;</button>
+                        <button type="button" class="next" aria-label="Próxima">&rsaquo;</button>
                     </div>
 
                     </div>
@@ -326,7 +380,7 @@
         </section>
 
         <section id="contato" class="section">
-                <h2 class="reveal" data-key="contact-title"></h2>
+                <h2 class="reveal" data-key="contact-title">Contato</h2>
                 <div class="contact-container reveal">
                     <form id="contact-form" class="contact-form" action="https://formspree.io/f/mnngvbbg" method="POST">
                         <div class="form-group">
@@ -399,6 +453,7 @@
           const dateEl = footerContainer.querySelector("#last-updated-date");
           if (yearEl) yearEl.textContent = new Date().getFullYear();
           if (dateEl) dateEl.textContent = document.lastModified;
+          if (window.applyTranslations) window.applyTranslations(footerContainer);
         } catch (err) {
           console.error("Erro ao carregar footer:", err);
           footerContainer.innerHTML = "<p>Erro ao carregar o rodapé.</p>";
@@ -407,8 +462,8 @@
     </script>
 
     <div id="toast-notification"></div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" defer></script>
+    
+    
   
     <script src="utils.js" defer></script> 
     <script src="posts.js" defer></script>
