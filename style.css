@@ -1012,3 +1012,46 @@ body#index-page.light-mode .social-icons-hero a { background: rgba(16, 185, 129,
   .reveal { opacity: 1; transform: none; }
   #particle-canvas { display: none; }
 }
+/* ====================================================================
+  --- 8. Topo compacto no computador + botões ao rolar (v8.1) ---
+  ==================================================================== */
+
+/* Ao rolar, os botões fixos somem e o tema/idioma ficam dentro da barra */
+.fixed-actions-container { transition: opacity .3s ease, visibility .3s ease, transform .3s ease; }
+body.scrolled .fixed-actions-container { opacity: 0; visibility: hidden; transform: translateY(-10px); pointer-events: none; }
+#index-page .nav-col-right { display: flex; align-items: center; gap: 10px; }
+#index-page .nav-theme-btn { width: 36px; height: 36px; opacity: 0; transform: scale(0); transition: opacity .3s ease, transform .3s ease; }
+#index-page nav.scrolled .nav-theme-btn { opacity: 1; transform: scale(1); }
+#index-page .nav-theme-btn svg { width: 18px; height: 18px; }
+
+/* Computador: foto à esquerda, conteúdo à direita (metade da altura de antes) */
+@media (min-width: 900px) {
+  #index-page header { padding: 96px 32px 56px; text-align: left; }
+  #index-page .hero-content {
+    max-width: 1120px; display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 56px; align-items: center;
+  }
+  #index-page .hero-content > * { grid-column: 2; }
+  #index-page .avatar { grid-column: 1; grid-row: 1 / span 6; width: 260px; height: 260px; margin: 0; }
+  #index-page header h1 { font-size: clamp(2.4rem, 4vw, 3.3rem); margin-bottom: 6px; }
+  #index-page .subtitle { margin-bottom: 14px; }
+  #index-page .social-icons-hero { justify-content: flex-start; margin: 6px 0 4px -6px; gap: 2px; }
+  #index-page .social-icons-hero a { width: 52px; height: 52px; }
+  #index-page .social-icons-hero a svg { width: 26px; height: 26px; }
+  #index-page .hero-cta { justify-content: flex-start; margin: 18px 0 0; }
+  #index-page .hero-stats { margin: 22px 0 0; max-width: 620px; }
+}
+@media (min-width: 1400px) {
+  #index-page .avatar { width: 300px; height: 300px; }
+}
+
+/* Topo: bloco foto + texto centralizado na tela */
+@media (min-width: 900px) {
+  #index-page .hero-content { grid-template-columns: auto auto; justify-content: center; }
+}
+/* Ícones das áreas de atuação: o brilho fica restrito ao emoji */
+#index-page .icon { display: inline-block; }
+@media (min-width: 900px) {
+  /* largura fixa: os quadros não encolhem e a coluna não "pula" enquanto o subtítulo é digitado */
+  #index-page .hero-stats { width: 580px; max-width: none; }
+}

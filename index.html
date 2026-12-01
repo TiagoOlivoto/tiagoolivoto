@@ -59,17 +59,17 @@
 
 <body id="index-page">
 <div class="fixed-actions-container">
-            
-            <button id="theme-toggle-btn" class="theme-toggle-btn" 
-                    onclick="window.toggleTheme()" data-key-title="toggle-theme-title" 
-                    aria-label="Alternar Tema">
-                </button>
-            
-            <button class="lang-switcher lang-fixed" data-key-title="change-lang-title">
+            
+            <button id="theme-toggle-btn" class="theme-toggle-btn" 
+                    onclick="window.toggleTheme()" data-key-title="toggle-theme-title" 
+                    aria-label="Alternar Tema">
+                </button>
+            
+            <button class="lang-switcher lang-fixed" data-key-title="change-lang-title">
                     <span class="lang-pt active" onclick="setLanguage('pt')">PT</span>  <span class="lang-en"  onclick="setLanguage('en')">EN</span>  <span class="lang-es"  onclick="setLanguage('es')">ES</span>
-            </button>
+            </button>
 
-        </div>
+        </div>
         
     <canvas id="particle-canvas"></canvas>
     <a href="#" class="back-to-top" data-key-aria-label="back-to-top-label">↑</a>
@@ -138,6 +138,8 @@
                 <button class="lang-switcher" data-key-title="change-lang-title">
                     <span class="lang-pt active" onclick="setLanguage('pt')">PT</span>  <span class="lang-en"  onclick="setLanguage('en')">EN</span>  <span class="lang-es"  onclick="setLanguage('es')">ES</span>
                 </button>
+                <button type="button" class="theme-toggle-btn nav-theme-btn" onclick="window.toggleTheme()"
+                        data-key-title="toggle-theme-title" aria-label="Alternar tema"></button>
             </div>
         </div>
     </nav>
@@ -274,21 +276,21 @@
         </section>
         
 <section id="posts" class="section">
-    <h2 class="reveal" data-key="nav-posts">Posts</h2>
+    <h2 class="reveal" data-key="nav-posts">Posts</h2>
     <div class="controls reveal" id="posts-controls-container">
         <input id="post-search" placeholder="Buscar post..." aria-label="Buscar post" data-key-placeholder="search-post-placeholder">
         <button id="post-clear-btn" title="Limpar busca" data-key-title="clear-search" data-key="clear-btn">Limpar</button>
     </div>
-        <div id="posts-grid" class="posts-grid stagger-children reveal" role="list">
-    </div>
+        <div id="posts-grid" class="posts-grid stagger-children reveal" role="list">
+    </div>
 
-    <div class="reveal load-more-container">
-        <div class="small-muted" id="posts-shown-count">—</div>
-        <div class="center">
-            <button id="posts-toggle-more" class="link-btn" data-key="show-more">Mostrar mais</button>
-            <a href="posts.html" id="posts-see-all" class="link-btn secondary" data-key="see-all-posts">Ver todos os posts</a>
-        </div>
-    </div>
+    <div class="reveal load-more-container">
+        <div class="small-muted" id="posts-shown-count">—</div>
+        <div class="center">
+            <button id="posts-toggle-more" class="link-btn" data-key="show-more">Mostrar mais</button>
+            <a href="posts.html" id="posts-see-all" class="link-btn secondary" data-key="see-all-posts">Ver todos os posts</a>
+        </div>
+    </div>
 </section>
 
 

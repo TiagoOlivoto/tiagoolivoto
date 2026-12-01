@@ -1811,13 +1811,15 @@ const ThemeManager = {
     },
     
     _updateIcon(theme) {
-        const btn = document.getElementById('theme-toggle-btn');
-        if (!btn) return;
+        // every theme button (fixed one on the hero and the one inside the nav)
+        const btns = document.querySelectorAll('.theme-toggle-btn');
+        if (!btns.length) return;
 
         // Ícones SVG para Lua (tema escuro) e Sol (tema claro)
         const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.66-.06-1.32-.18-1.95A9.09 9.09 0 0112 3z" /></svg>`;
         const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zm4.258.75a.75.75 0 01.111.968l-1.5 2.5a.75.75 0 01-1.299-.75l1.5-2.5a.75.75 0 01.968-.111zM18 10.5a.75.75 0 01.75.75h2.25a.75.75 0 010 1.5H18.75a.75.75 0 01-.75-.75v-2.25zM12 18a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V18.75a.75.75 0 01.75-.75zm-4.258.75a.75.75 0 01-.968.111l-1.5 2.5a.75.75 0 01-.111.968l1.5-2.5a.75.75 0 01.75-.111zM6.75 12a.75.75 0 01-.75-.75H3.75a.75.75 0 010-1.5H6a.75.75 0 01.75.75v1.5zm-4.258-.75a.75.75 0 01-.111-.968l1.5-2.5a.75.75 0 011.299.75l-1.5 2.5a.75.75 0 01-.968.111zM12 9a3 3 0 100 6 3 3 0 000-6z" /></svg>`;
         
-        btn.innerHTML = document.body.classList.contains('light-mode') ? moonIcon : sunIcon;
+        const icon = document.body.classList.contains('light-mode') ? moonIcon : sunIcon;
+        btns.forEach(btn => { btn.innerHTML = icon; });
     }
 };
