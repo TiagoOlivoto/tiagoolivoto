@@ -4,6 +4,10 @@
   publish = "public"
   command = "mkdir -p public && cp -r *.html *.css *.js *.json robots.txt sitemap.xml imgs public/"
 
+# Node 20 for the build and for the admin function (overrides an old NODE_VERSION = 18)
+[build.environment]
+  NODE_VERSION = "20"
+
 # Server-side code for the admin panel (admin.html -> /api/admin)
 [functions]
   directory = "netlify/functions"

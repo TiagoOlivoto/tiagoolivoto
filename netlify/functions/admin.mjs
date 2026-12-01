@@ -12,6 +12,9 @@
 // Edits are committed to GitHub; Netlify then rebuilds the site (about 1 min).
 // Only standard Web APIs are used (fetch, crypto.subtle), no dependencies.
 
+// Web Crypto is a global only from Node 19 on; on Node 18 take it from node:crypto
+const crypto = globalThis.crypto?.subtle ? globalThis.crypto : (await import("node:crypto")).webcrypto;
+
 const SESSION_HOURS = 8;
 const EDITABLE = new Set(["posts.json", "projects.json"]);
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -195,7 +198,8 @@ export default async function handler(req) {
 
     return json(400, { error: "Ação desconhecida." });
   } catch (e) {
-    return json(e.status || 500, { error: e.status ? e.message : "Erro interno no servidor." });
+    if (!e.status) console.error("admin function error:", e);   // shows in Netlify > Logs > Functions
+    return json(e.status || 500, { error: e.status ? e.message : `Erro interno no servidor: ${e.message || e}` });
   }
 }
 
