@@ -60,22 +60,6 @@
     const slugify = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'imagem';
 
-    // ------------------------------------------------------------------ setup (hash generator)
-    $('#setup-btn').addEventListener('click', async () => {
-        const pass = $('#setup-pass').value;
-        if (pass.length < 10) { alert('Use uma senha com pelo menos 10 caracteres.'); return; }
-        const iterations = 210000;
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
-        const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
-        // ":" separators (a "$" may be interpreted as a variable when pasted in some tools)
-        $('#setup-hash').value = `pbkdf2:${iterations}:${bytesToB64(salt)}:${bytesToB64(bits)}`;
-        $('#setup-secret').value = b64url(crypto.getRandomValues(new Uint8Array(32)));
-        $('#setup-out').hidden = false;
-        $('#setup-pass').value = '';
-    });
-    $$('#setup-out input').forEach(i => i.addEventListener('focus', () => i.select()));
-
     // ------------------------------------------------------------------ login / logout
     $('#login-form').addEventListener('submit', async (e) => {
         e.preventDefault();

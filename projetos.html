@@ -20,7 +20,7 @@
      <nav>
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="index.html" title="Voltar à página inicial">
+                <a href="index.html" title="Voltar à página inicial" data-key-title="back-home-title">
                     <img src="https://avatars.githubusercontent.com/TiagoOlivoto" alt="Avatar de Olivoto" class="nav-avatar">
                     <span class="nav-brand-text">Tiago Olivoto</span>
                 </a>
@@ -29,9 +29,8 @@
                 <h1 class="nav-title" data-key="nav-title-projects">Todos os Projetos</h1> 
             </div>
             <div class="nav-actions">
-                <button class="lang-switcher" onclick="toggleLanguage()" data-key-title="change-lang-title">
-                    <span class="lang-pt active">PT</span> | <span class="lang-en">EN</span>
-                </button>
+                <button class="lang-switcher" data-key-title="change-lang-title"><span class="lang-pt active" onclick="setLanguage('pt')">PT</span><span class="lang-en" onclick="setLanguage('en')">EN</span><span class="lang-es" onclick="setLanguage('es')">ES</span></button>
+                <button type="button" class="theme-toggle-btn" onclick="window.toggleTheme()" data-key-title="toggle-theme-title" aria-label="Alternar tema" data-key-aria-label="toggle-theme-title"></button>
             </div>
         </div>
     </nav>
@@ -42,7 +41,7 @@
             <p class="section-intro reveal" data-key="all-projects-intro">Explore a lista completa de todos os meus projetos e repositórios públicos. Use a busca abaixo para filtrar por nome, descrição, linguagem ou tópico.</p>
             <div class="sidebar">
                 <div class="controls reveal">
-                    <input id="project-search" aria-label="Buscar repositório" data-key-placeholder="search-placeholder">
+                    <input id="project-search" aria-label="Buscar repositório" data-key-aria-label="search-placeholder" data-key-placeholder="search-placeholder">
                     <button id="clear-btn" title="Limpar busca" data-key-title="clear-search" data-key="clear-btn">Limpar</button>
                 </div>
                 <div class="meta reveal" id="projects-meta"></div>
@@ -76,6 +75,7 @@
           const dateEl = footerContainer.querySelector("#last-updated-date");
           if (yearEl) yearEl.textContent = new Date().getFullYear();
           if (dateEl) dateEl.textContent = document.lastModified;
+          if (window.applyTranslations) window.applyTranslations(footerContainer);
         } catch (err) {
           console.error("Erro ao carregar footer:", err);
           footerContainer.innerHTML = "<p>Erro ao carregar o rodapé.</p>";

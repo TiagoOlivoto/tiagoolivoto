@@ -103,7 +103,7 @@
                 <a href="#publicacoes" class="cta-btn primary" data-key="hero-cta-pubs">Ver publicações</a>
                 <a href="#contato" class="cta-btn secondary" data-key="hero-cta-contact">Entrar em contato</a>
             </div>
-            <dl class="hero-stats reveal" aria-label="Indicadores">
+            <dl class="hero-stats reveal" aria-label="Indicadores" data-key-aria-label="stats-label">
                 <div><dt data-key="stat-citations">citações</dt><dd data-stat="citations">6.119</dd></div>
                 <div><dt data-key="stat-hindex">índice h</dt><dd data-stat="hindex">32</dd></div>
                 <div><dt data-key="stat-pubs">publicações</dt><dd data-stat="pubs">169</dd></div>
@@ -139,7 +139,7 @@
                     <span class="lang-pt active" onclick="setLanguage('pt')">PT</span>  <span class="lang-en"  onclick="setLanguage('en')">EN</span>  <span class="lang-es"  onclick="setLanguage('es')">ES</span>
                 </button>
                 <button type="button" class="theme-toggle-btn nav-theme-btn" onclick="window.toggleTheme()"
-                        data-key-title="toggle-theme-title" aria-label="Alternar tema"></button>
+                        data-key-title="toggle-theme-title" aria-label="Alternar tema" data-key-aria-label="toggle-theme-title"></button>
             </div>
         </div>
     </nav>
@@ -208,7 +208,7 @@
             <p class="section-intro reveal" data-key="projects-intro">Abaixo estão alguns dos meus repositórios públicos, tanto do meu perfil pessoal quanto do @NEPEM-UFSC no github.</p>
             <div class="sidebar">
                 <div class="controls reveal">
-                    <input id="project-search" aria-label="Buscar repositório" data-key-placeholder="search-placeholder">
+                    <input id="project-search" aria-label="Buscar repositório" data-key-aria-label="search-placeholder" data-key-placeholder="search-placeholder">
                     <button id="clear-btn" title="Limpar busca" data-key-title="clear-search" data-key="clear-btn">Limpar</button>
                 </div>
                 <div class="meta reveal" id="projects-meta"></div>
@@ -258,7 +258,7 @@
                 <div id="interactive-scholar-chart-container" class="scholar-chart-container reveal"></div>
             </div>
             <div class="controls reveal">
-                <input id="publication-search" aria-label="Buscar publicações" data-key-placeholder="search-pub-placeholder">
+                <input id="publication-search" aria-label="Buscar publicações" data-key-aria-label="search-pub-placeholder" data-key-placeholder="search-pub-placeholder">
                 <button id="publication-clear-btn" title="Limpar busca" data-key-title="clear-pub-search" data-key="clear-btn">Limpar</button>
             </div>
             <div class="grid stagger-children" id="publicacoes-grid">
@@ -278,7 +278,7 @@
 <section id="posts" class="section">
     <h2 class="reveal" data-key="nav-posts">Posts</h2>
     <div class="controls reveal" id="posts-controls-container">
-        <input id="post-search" placeholder="Buscar post..." aria-label="Buscar post" data-key-placeholder="search-post-placeholder">
+        <input id="post-search" placeholder="Buscar post..." aria-label="Buscar post" data-key-aria-label="search-post-placeholder" data-key-placeholder="search-post-placeholder">
         <button id="post-clear-btn" title="Limpar busca" data-key-title="clear-search" data-key="clear-btn">Limpar</button>
     </div>
         <div id="posts-grid" class="posts-grid stagger-children reveal" role="list">
@@ -344,8 +344,8 @@
                             <li><a href="#c1_slide7"></a></li>
                             <li><a href="#c1_slide8"></a></li>
                         </ol>
-                        <button type="button" class="prev" aria-label="Anterior">&lsaquo;</button>
-                        <button type="button" class="next" aria-label="Próxima">&rsaquo;</button>
+                        <button type="button" class="prev" aria-label="Anterior" data-key-aria-label="carousel-prev">&lsaquo;</button>
+                        <button type="button" class="next" aria-label="Próxima" data-key-aria-label="carousel-next">&rsaquo;</button>
                     </div>
 
                     </div>

@@ -12,7 +12,7 @@ const DateFormatter = {
         if (!dateInput) return '';
         const date = new Date(dateInput);
         const lang = window.currentLang || 'pt';
-        const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+        const locale = lang === 'pt' ? 'pt-BR' : (lang === 'es' ? 'es-ES' : 'en-US');
 
         return date.toLocaleDateString(locale, {
             day: 'numeric',
@@ -735,11 +735,12 @@ const scholarScript = (function() {
             const progress = Math.min(elapsed / duration, 1);
             const easedProgress = easeOutQuint(progress);
             const currentValue = Math.floor(easedProgress * target);
-            el.textContent = currentValue.toLocaleString(window.currentLang === 'pt' ? 'pt-BR' : 'en-US');
+            const loc = window.currentLang === 'pt' ? 'pt-BR' : (window.currentLang === 'es' ? 'es-ES' : 'en-US');
+            el.textContent = currentValue.toLocaleString(loc);
             if (progress < 1) {
                 requestAnimationFrame(animationStep);
             } else {
-                el.textContent = target.toLocaleString(window.currentLang === 'pt' ? 'pt-BR' : 'en-US');
+                el.textContent = target.toLocaleString(loc);
             }
         }
         requestAnimationFrame(animationStep);
@@ -1493,6 +1494,9 @@ window.applyTranslations = (root = document) => {
     if (typeof translations === 'undefined' || !window.currentLang) return;
     const t = translations[window.currentLang] || {};
     root.querySelectorAll('[data-key]').forEach(el => { if (t[el.dataset.key]) el.innerHTML = t[el.dataset.key]; });
+    root.querySelectorAll('[data-key-title]').forEach(el => { if (t[el.dataset.keyTitle]) el.title = t[el.dataset.keyTitle]; });
+    root.querySelectorAll('[data-key-aria-label]').forEach(el => { if (t[el.dataset.keyAriaLabel]) el.setAttribute('aria-label', t[el.dataset.keyAriaLabel]); });
+    root.querySelectorAll('[data-key-placeholder]').forEach(el => { if (t[el.dataset.keyPlaceholder]) el.placeholder = t[el.dataset.keyPlaceholder]; });
     if (window.pageSetupScript) window.pageSetupScript.renderAll();
 };
 

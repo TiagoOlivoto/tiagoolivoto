@@ -233,41 +233,120 @@ if (UI.seeAllLink) {
 
 // --- Funções de página que não usam paginação (mantidas do seu original) ---
 
-// posts.js (Função renderFullPost)
+// ---- Share buttons (WhatsApp, LinkedIn, X, Facebook, Telegram, e-mail, copy, native)
+const SHARE_ICONS = {
+    whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg>',
+    telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.94 0A12 12 0 1 0 24 12 12 12 0 0 0 11.94 0zm5.89 8.18-1.97 9.28c-.15.66-.54.82-1.09.51l-3-2.21-1.45 1.39c-.16.16-.29.29-.6.29l.21-3.05 5.56-5.02c.24-.21-.05-.33-.38-.12l-6.87 4.33-2.96-.92c-.64-.2-.66-.64.14-.95l11.57-4.46c.54-.2 1.01.13.84.95z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.39l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16a2.8 2.8 0 0 0-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>'
+};
 
-// posts.js (Modificação na função renderFullPost)
+function renderShareBar(post, title) {
+    const url = `${location.origin}${location.pathname}?id=${post.id}`;
+    const u = encodeURIComponent(url), t = encodeURIComponent(title);
+    const links = [
+        ['whatsapp', 'WhatsApp', `https://wa.me/?text=${t}%20${u}`],
+        ['linkedin', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+        ['x', 'X', `https://twitter.com/intent/tweet?text=${t}&url=${u}`],
+        ['facebook', 'Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+        ['telegram', 'Telegram', `https://t.me/share/url?url=${u}&text=${t}`],
+        ['email', getTranslation('share-email'), `mailto:?subject=${t}&body=${t}%0A%0A${u}`]
+    ];
+    return `
+        <div class="share-bar" data-url="${url}" data-title="${title.replace(/"/g, '&quot;')}">
+            <span class="share-label">${getTranslation('share-title')}</span>
+            <button type="button" class="share-btn share-native" data-share="native" title="${getTranslation('share-native')}" hidden>${SHARE_ICONS.share}<span>${getTranslation('share-native')}</span></button>
+            ${links.map(([k, label, href]) => `<a class="share-btn share-${k}" href="${href}" target="_blank" rel="noopener" title="${label}" aria-label="${label}">${SHARE_ICONS[k]}</a>`).join('')}
+            <button type="button" class="share-btn share-copy" data-share="copy" title="${getTranslation('share-copy')}" aria-label="${getTranslation('share-copy')}">${SHARE_ICONS.copy}</button>
+        </div>`;
+}
+
+const readingMinutes = (html) => Math.max(1, Math.round(String(html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200));
 
 const renderFullPost = (post) => {
     const lang = window.currentLang || 'pt';
-    const backKey = 'back-to-all-posts';
     const title = postField(post, 'title', lang);
+    const excerpt = postField(post, 'excerpt', lang);
     const content = postField(post, 'content', lang);
-    const backText = getTranslation(backKey) || '← Ver todos os posts';
-
-    // 1. CHAMA A FUNÇÃO AUXILIAR DE TAGS
-    const tagsHtml = renderTags(post.tags); 
+    const minutes = readingMinutes(content);
+    const others = allPosts.filter(p => p.id !== post.id).slice(0, 3);
 
     return `
-        <article class="full-post">
-            <h1>${title}</h1>
-            <small>${formatDate(post.date)}</small>
-
-            ${tagsHtml} ${post.image ? `<img src="${post.image}" alt="" class="full-post-image">` : ""}
-            <div class="post-body">
+        <article class="reader-article">
+            <header class="reader-head">
+                ${renderTags(post.tags)}
+                <h1>${title}</h1>
+                ${excerpt ? `<p class="reader-lead">${excerpt}</p>` : ''}
+                <p class="reader-meta">
+                    <img src="https://avatars.githubusercontent.com/TiagoOlivoto?s=560" alt="" width="36" height="36">
+                    <span><strong>Tiago Olivoto</strong><br>${formatDate(post.date)} · ${getTranslation('reading-time').replace('{n}', minutes)}</span>
+                </p>
+                ${renderShareBar(post, title)}
+            </header>
+            ${post.image ? `<figure class="reader-cover"><img src="${post.image}" alt=""></figure>` : ''}
+            <div class="post-body reader-body">
                 ${content || `<p>${getTranslation('full-content-not-available') || 'Conteúdo completo não disponível.'}</p>`}
             </div>
-            <div class="back-to-home-container">
-                <a 
-                    href="posts.html" 
-                    class="link-btn secondary" 
-                    data-key="${backKey}" 
-                    aria-label="${backText}">
-                    ${backText}
-                </a>
-            </div>
+            <footer class="reader-end">
+                <p class="reader-end-title">${getTranslation('share-end')}</p>
+                ${renderShareBar(post, title)}
+            </footer>
         </article>
+        ${others.length ? `
+        <section class="reader-more">
+            <h2>${getTranslation('more-posts')}</h2>
+            <div class="posts-grid">${others.map(renderPostCard).join('')}</div>
+            <p class="reader-more-all"><a href="posts.html" class="link-btn secondary">${getTranslation('see-all-posts')}</a></p>
+        </section>` : ''}
     `;
 };
+
+// share buttons: copy link / native share sheet (phones), and the reading progress bar
+function setupReaderInteractions() {
+    document.querySelectorAll('.share-native').forEach(b => { b.hidden = !navigator.share; });
+    if (window._readerBound) return;
+    window._readerBound = true;
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-share]');
+        if (!btn) return;
+        const bar = btn.closest('.share-bar');
+        const url = bar.dataset.url, title = bar.dataset.title;
+        if (btn.dataset.share === 'native') {
+            try { await navigator.share({ title, url }); } catch { /* cancelled */ }
+        } else {
+            try {
+                await navigator.clipboard.writeText(url);
+                showReaderToast(getTranslation('share-copied'));
+            } catch { prompt(getTranslation('share-copy'), url); }
+        }
+    });
+    const bar = document.querySelector('.read-progress span');
+    if (bar) {
+        const update = () => {
+            const art = document.querySelector('.reader-article');
+            if (!art) return;
+            const r = art.getBoundingClientRect();
+            const total = r.height - window.innerHeight;
+            const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+            bar.style.transform = `scaleX(${p})`;
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    }
+}
+
+function showReaderToast(msg) {
+    const toast = document.getElementById('toast-notification');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
 
 // posts.js
 
@@ -311,9 +390,20 @@ async function renderSinglePostPage() {
     const id = parseInt(params.get("id"));
     const post = allPosts.find((p) => p.id === id);
 
-    container.innerHTML = post
-        ? renderFullPost(post)
-        : `<p>${getTranslation('post-not-found') || 'Post não encontrado.'}</p>`;
+    if (!post) {
+        container.innerHTML = `<div class="reader-article"><h1>${getTranslation('post-not-found')}</h1>
+            <p><a href="posts.html" class="link-btn secondary">${getTranslation('see-all-posts')}</a></p></div>`;
+        return;
+    }
+    container.innerHTML = renderFullPost(post);
+
+    // title/description of the tab follow the post (and the language)
+    const title = postField(post, 'title');
+    document.title = `${title} — Tiago Olivoto`;
+    const desc = postField(post, 'excerpt');
+    const md = document.getElementById('meta-description');
+    if (md && desc) md.setAttribute('content', desc.replace(/<[^>]+>/g, ''));
+    setupReaderInteractions();
 }
 
 
@@ -391,6 +481,8 @@ const PostsModule = {
                      renderIndexPosts();
                  } else if (document.body.id === 'page-posts') {
                      renderPostsPage();
+                 } else if (document.getElementById("post-content")) {
+                     renderSinglePostPage();
                  }
             });
         }
