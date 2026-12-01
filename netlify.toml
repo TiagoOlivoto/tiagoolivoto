@@ -4,11 +4,22 @@
   publish = "public"
   command = "mkdir -p public && cp -r *.html *.css *.js *.json robots.txt sitemap.xml imgs public/"
 
+# Server-side code for the admin panel (admin.html -> /api/admin)
+[functions]
+  directory = "netlify/functions"
+
 # Images rarely change: cache for a week in browsers
 [[headers]]
   for = "/imgs/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# The admin page is never cached and cannot be embedded in other sites
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"
 
 # HTML/CSS/JS/JSON are not fingerprinted: always revalidate (cheap 304 via ETag)
 [[headers]]

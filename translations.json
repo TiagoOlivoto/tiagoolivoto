@@ -212,7 +212,8 @@
         "stat-repos": "repositórios",
         "chart-citations-per-year": "Citações por ano",
         "chart-pubs-per-year": "Publicações por ano",
-        "chart-click-hint": "Clique em um ano para filtrar as publicações"
+        "chart-click-hint": "Clique em um ano para filtrar as publicações",
+        "project-featured": "Destaque"
     },
     "en": {
         "page-title": "Tiago Olivoto",
@@ -427,7 +428,8 @@
         "stat-repos": "repositories",
         "chart-citations-per-year": "Citations per year",
         "chart-pubs-per-year": "Publications per year",
-        "chart-click-hint": "Click a year to filter the publications"
+        "chart-click-hint": "Click a year to filter the publications",
+        "project-featured": "Featured"
     },
     "es": {
         "page-title": "Tiago Olivoto",
@@ -642,6 +644,7 @@
         "stat-repos": "repositorios",
         "chart-citations-per-year": "Citas por año",
         "chart-pubs-per-year": "Publicaciones por año",
-        "chart-click-hint": "Haga clic en un año para filtrar las publicaciones"
+        "chart-click-hint": "Haga clic en un año para filtrar las publicaciones",
+        "project-featured": "Destacado"
     }
 }

@@ -494,31 +494,35 @@ const GithubReposModule = {
         
         // the data file stores missing GitHub fields as the string "null"
         const clean = (v) => (v && v !== 'null') ? v : null;
-        const homepage = clean(repo.homepage);
-        const description = clean(repo.description);
-        const language = clean(repo.language);
+        const lang = window.currentLang || 'pt';
+        const ov = repo._ov || {};
+        const homepage = clean(ov.url) || clean(repo.homepage);
+        // text edited in the admin panel (projects.json) wins over GitHub's
+        const description = clean(ov[`description_${lang}`]) || clean(ov.description_pt) || clean(ov.description_en) || clean(repo.description);
+        const language = clean(ov.language) || clean(repo.language);
+        const title = clean(ov[`title_${lang}`]) || clean(ov.title) || this.titleCase(repo.name);
         const siteUrl = homepage || (repo.has_pages ? `https://tiagoolivoto.github.io/${repo.name}/` : null);
     
         let actionsHtml = '';
         if (siteUrl) actionsHtml += `<a class="link-btn" href="${siteUrl}" target="_blank" rel="noopener" data-key="repo-live-site">${trans['repo-live-site'] || 'Ver Site'}</a>`;
-        actionsHtml += `<a class="link-btn ${siteUrl ? 'secondary' : ''}" href="${repo.html_url}" target="_blank" rel="noopener" data-key="repo-view-repo">${trans['repo-view-repo'] || 'Repositório'}</a>`;
+        if (clean(repo.html_url)) actionsHtml += `<a class="link-btn ${siteUrl ? 'secondary' : ''}" href="${repo.html_url}" target="_blank" rel="noopener" data-key="repo-view-repo">${trans['repo-view-repo'] || 'Repositório'}</a>`;
 
         let languageTag = language ? `<span class="meta-badge language-badge" aria-label="Linguagem">${language}</span>` : '';
     
-        const formattedUpdateDate = DateFormatter.formatWithLabel(repo.updated_at, 'repo-last-update');
-        
-        let metaBottomHtml = `<span class="update-date">${formattedUpdateDate}</span>`;
-    
+        const metaBottomHtml = repo.updated_at
+            ? `<span class="update-date">${DateFormatter.formatWithLabel(repo.updated_at, 'repo-last-update')}</span>` : '';
+        const topics = (ov.topics && ov.topics.length) ? ov.topics : (repo.topics || []);
+        const counts = repo._custom ? '' :
+            `<span class="meta-badge" aria-label="${repo.stargazers_count} estrelas">⭐ ${repo.stargazers_count}</span>
+             <span class="meta-badge" aria-label="${repo.forks_count} forks">🍴 ${repo.forks_count}</span>`;
+        if (ov.featured) card.classList.add('is-featured');
+
         card.innerHTML = `
-            <div class="project-top"><h3>${this.titleCase(repo.name)}</h3></div>
+            <div class="project-top"><h3>${title}</h3>${ov.featured ? `<span class="featured-badge">★ ${trans['project-featured'] || 'Destaque'}</span>` : ''}</div>
             <p class="project-desc">${description || (trans.no_description || 'Sem descrição.')}</p>
-            ${(repo.topics || []).length ? `<div class="project-topics">${repo.topics.slice(0, 4).map(t => `<span class="topic-tag">${t}</span>`).join('')}</div>` : ''}
-            <div class="project-meta">
-                <span class="meta-badge" aria-label="${repo.stargazers_count} estrelas">⭐ ${repo.stargazers_count}</span>
-                <span class="meta-badge" aria-label="${repo.forks_count} forks">🍴 ${repo.forks_count}</span>
-                ${languageTag}
-            </div>
-            <div class="project-updated">${metaBottomHtml}</div>
+            ${topics.length ? `<div class="project-topics">${topics.slice(0, 4).map(t => `<span class="topic-tag">${t}</span>`).join('')}</div>` : ''}
+            ${(counts || languageTag) ? `<div class="project-meta">${counts}${languageTag}</div>` : ''}
+            ${metaBottomHtml ? `<div class="project-updated">${metaBottomHtml}</div>` : ''}
             <div class="actions">${actionsHtml}</div>`;
         return card;
     },
@@ -534,11 +538,34 @@ const GithubReposModule = {
     },
     // --- FIM CORREÇÃO ---
 
-    // repositories with a description come first, then by stars, forks and last update
+    // featured projects first (admin panel), then repositories with a description,
+    // then by stars, forks and last update
     sortRepos: (arr) => {
-        const hasDesc = r => (r.description && r.description !== 'null') ? 1 : 0;
-        return [...arr].sort((a, b) => hasDesc(b) - hasDesc(a) || b.stargazers_count - a.stargazers_count ||
-            b.forks_count - a.forks_count || new Date(b.updated_at) - new Date(a.updated_at));
+        const feat = r => (r._ov && r._ov.featured) ? 1 : 0;
+        const hasDesc = r => ((r.description && r.description !== 'null') || (r._ov && (r._ov.description_pt || r._ov.description_en))) ? 1 : 0;
+        return [...arr].sort((a, b) => feat(b) - feat(a) || hasDesc(b) - hasDesc(a) ||
+            (b.stargazers_count || 0) - (a.stargazers_count || 0) || (b.forks_count || 0) - (a.forks_count || 0) ||
+            new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+    },
+
+    // Applies projects.json (edited in admin.html): hides/features/re-describes
+    // GitHub repositories and adds projects that are not on GitHub.
+    mergeProjects(repos, extra) {
+        const overrides = (extra && extra.overrides) || {};
+        const out = [];
+        (repos || []).forEach(r => {
+            const ov = overrides[r.name];
+            if (ov && ov.hidden) return;
+            out.push(ov ? { ...r, _ov: ov } : r);
+        });
+        ((extra && extra.custom) || []).forEach(c => {
+            out.push({
+                name: c.id, html_url: c.repo || null, homepage: c.url || null, language: c.language || null,
+                topics: c.topics || [], stargazers_count: 0, forks_count: 0, updated_at: c.date || null,
+                description: null, _custom: true, _ov: c
+            });
+        });
+        return out;
     },
     render() {
         if (!this.config.listEl) return;
@@ -631,7 +658,16 @@ const GithubReposModule = {
 
         this.state.allRepos = window.fallbackData?.githubRepos || [];
         // Chama filterAndRender AQUI para a renderização inicial
-        this.filterAndRender(); 
+        this.filterAndRender();
+        // projects.json (admin edits) is optional: render again once it arrives
+        fetch('projects.json', { cache: 'no-cache' })
+            .then(r => r.ok ? r.json() : null)
+            .then(extra => {
+                if (!extra) return;
+                this.state.allRepos = this.mergeProjects(window.fallbackData?.githubRepos || [], extra);
+                this.filterAndRender();
+            })
+            .catch(() => {});
 
         if (this.config.searchEl) this.config.searchEl.addEventListener('input', this.debounce(e => { this.state.currentFilter = e.target.value; this.filterAndRender(); }));
         if (this.config.clearBtnEl) this.config.clearBtnEl.addEventListener('click', () => { if (this.config.searchEl) this.config.searchEl.value = ''; this.state.currentFilter = ''; this.filterAndRender(); if (this.config.searchEl) this.config.searchEl.focus(); });

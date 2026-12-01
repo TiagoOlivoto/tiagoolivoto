@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin — Tiago Olivoto</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- ============ LOGIN ============ -->
+    <section id="login-view" class="login-wrap">
+        <form id="login-form" class="panel login-card" autocomplete="on">
+            <h1>Painel administrativo</h1>
+            <p class="muted">Acesso restrito.</p>
+            <label>Usuário <input id="login-user" name="username" autocomplete="username" required></label>
+            <label>Senha <input id="login-pass" name="password" type="password" autocomplete="current-password" required></label>
+            <button class="btn primary" type="submit">Entrar</button>
+            <p id="login-msg" class="msg" role="alert"></p>
+            <a href="index.html" class="muted small">← Voltar ao site</a>
+        </form>
+
+        <details class="panel setup">
+            <summary>Primeiro acesso: gerar a senha do painel</summary>
+            <p class="small">Gera, <strong>no seu navegador</strong>, os valores para as variáveis de ambiente do Netlify
+               (<em>Site configuration → Environment variables</em>). Nada é enviado pela internet.</p>
+            <label>Senha desejada <input id="setup-pass" type="password" autocomplete="new-password"></label>
+            <button class="btn" type="button" id="setup-btn">Gerar valores</button>
+            <div id="setup-out" class="setup-out" hidden>
+                <label>ADMIN_PASSWORD_HASH <input id="setup-hash" readonly></label>
+                <label>SESSION_SECRET <input id="setup-secret" readonly></label>
+                <p class="small muted">Copie cada valor para a variável de mesmo nome no Netlify. Depois de salvar as
+                   variáveis, faça um novo deploy (Deploys → Trigger deploy).</p>
+            </div>
+        </details>
+    </section>
+
+    <!-- ============ PAINEL ============ -->
+    <section id="panel-view" hidden>
+        <header class="topbar">
+            <strong>Painel do site</strong>
+            <nav class="tabs" role="tablist">
+                <button class="tab active" data-tab="posts" role="tab">Posts</button>
+                <button class="tab" data-tab="projects" role="tab">Projetos</button>
+            </nav>
+            <span class="spacer"></span>
+            <a href="index.html" target="_blank" class="btn small">Ver site ↗</a>
+            <button id="logout-btn" class="btn small">Sair</button>
+        </header>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <!-- ---------- POSTS ---------- -->
+        <div id="tab-posts" class="tab-body">
+            <div class="list-head">
+                <h2>Posts</h2>
+                <button id="new-post-btn" class="btn primary">+ Novo post</button>
+            </div>
+            <div id="posts-list" class="list"></div>
+
+            <form id="post-form" class="panel editor" hidden>
+                <h2 id="post-form-title">Editar post</h2>
+                <div class="grid2">
+                    <label>Data <input type="date" id="p-date" required></label>
+                    <label>Tags <small>(separadas por vírgula)</small> <input id="p-tags" placeholder="R, Fenotipagem, IA"></label>
+                </div>
+
+                <div class="field">
+                    <span class="label">Imagem de capa</span>
+                    <div class="image-row">
+                        <img id="p-image-preview" alt="" hidden>
+                        <div>
+                            <input type="file" id="p-image-file" accept="image/*">
+                            <input id="p-image" placeholder="ou caminho/URL: imgs/posts/minha-imagem.webp">
+                            <p class="small muted">A imagem é reduzida para 1200 px e convertida para WebP antes do envio.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lang-tabs" role="tablist" aria-label="Idioma do texto">
+                    <button type="button" class="lang-tab active" data-lang="pt">Português</button>
+                    <button type="button" class="lang-tab" data-lang="en">English</button>
+                    <button type="button" class="lang-tab" data-lang="es">Español <small>(opcional)</small></button>
+                </div>
+                <div class="lang-pane">
+                    <label>Título <input id="p-title" data-field="title"></label>
+                    <label>Resumo <textarea id="p-excerpt" data-field="excerpt" rows="3"></textarea></label>
+                    <div class="field">
+                        <span class="label">Conteúdo</span>
+                        <div class="toolbar" role="toolbar">
+                            <button type="button" data-cmd="formatBlock" data-arg="h2" title="Título">H2</button>
+                            <button type="button" data-cmd="formatBlock" data-arg="h3" title="Subtítulo">H3</button>
+                            <button type="button" data-cmd="formatBlock" data-arg="p" title="Parágrafo">¶</button>
+                            <button type="button" data-cmd="bold" title="Negrito"><b>B</b></button>
+                            <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+                            <button type="button" data-cmd="insertUnorderedList" title="Lista">• Lista</button>
+                            <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+                            <button type="button" data-cmd="createLink" title="Link">🔗 Link</button>
+                            <button type="button" data-cmd="insertImage" title="Imagem no texto">🖼 Imagem</button>
+                            <button type="button" data-cmd="removeFormat" title="Limpar formatação">⌫ Formato</button>
+                            <span class="spacer"></span>
+                            <button type="button" id="html-toggle" title="Editar o HTML">&lt;/&gt; HTML</button>
+                        </div>
+                        <div id="p-content" class="rich" contenteditable="true" aria-label="Conteúdo do post"></div>
+                        <textarea id="p-content-html" class="rich-html" rows="14" hidden aria-label="HTML do conteúdo"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="post-cancel" class="btn">Cancelar</button>
+                    <button type="submit" class="btn primary">Salvar e publicar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ---------- PROJETOS ---------- -->
+        <div id="tab-projects" class="tab-body" hidden>
+            <div class="list-head">
+                <h2>Repositórios do GitHub</h2>
+                <input id="repo-filter" placeholder="Filtrar...">
+            </div>
+            <p class="small muted">Oculte, destaque (aparece primeiro) ou reescreva título e descrição de cada repositório.
+               A lista vem do <code>fallback-data.json</code>, atualizado pelo <code>code_r.R</code>.</p>
+            <div id="repos-list" class="list"></div>
+
+            <div class="list-head">
+                <h2>Projetos próprios</h2>
+                <button id="new-project-btn" class="btn primary">+ Novo projeto</button>
+            </div>
+            <p class="small muted">Projetos que não estão no GitHub (aplicativos, sites, livros...).</p>
+            <div id="custom-list" class="list"></div>
+
+            <div class="form-actions sticky">
+                <span id="projects-dirty" class="small muted"></span>
+                <button id="projects-save" class="btn primary" disabled>Salvar e publicar projetos</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- diálogo de edição de projeto -->
+    <dialog id="project-dialog" class="panel">
+        <form method="dialog" id="project-form">
+            <h2 id="project-dialog-title">Projeto</h2>
+            <div id="pd-custom-only" class="grid2">
+                <label>Identificador <small>(sem espaços)</small> <input id="pd-id" pattern="[a-z0-9-]+"></label>
+                <label>Data <input type="date" id="pd-date"></label>
+            </div>
+            <label>Título <input id="pd-title"></label>
+            <div class="grid2">
+                <label>Título (EN) <input id="pd-title_en"></label>
+                <label>Título (ES) <input id="pd-title_es"></label>
+            </div>
+            <label>Descrição (PT) <textarea id="pd-description_pt" rows="2"></textarea></label>
+            <label>Descrição (EN) <textarea id="pd-description_en" rows="2"></textarea></label>
+            <label>Descrição (ES) <textarea id="pd-description_es" rows="2"></textarea></label>
+            <div class="grid2">
+                <label>Site (URL) <input id="pd-url" type="url" placeholder="https://..."></label>
+                <label id="pd-repo-wrap">Repositório (URL) <input id="pd-repo" type="url" placeholder="https://github.com/..."></label>
+            </div>
+            <div class="grid2">
+                <label>Linguagem <input id="pd-language" placeholder="R, Python..."></label>
+                <label>Tópicos <small>(vírgula)</small> <input id="pd-topics"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="pd-featured"> Destaque (aparece primeiro)</label>
+            <div class="form-actions">
+                <button value="cancel" class="btn">Cancelar</button>
+                <button value="ok" class="btn primary" id="pd-ok">Aplicar</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+<script src="admin.js" defer></script>
+</body>
+</html>

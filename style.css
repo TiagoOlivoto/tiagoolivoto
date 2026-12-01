@@ -1055,3 +1055,11 @@ body.scrolled .fixed-actions-container { opacity: 0; visibility: hidden; transfo
   /* largura fixa: os quadros não encolhem e a coluna não "pula" enquanto o subtítulo é digitado */
   #index-page .hero-stats { width: 580px; max-width: none; }
 }
+
+/* Projetos destacados pelo painel admin */
+.project-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.featured-badge { font-size: .72rem; font-weight: 700; color: var(--primary); background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.project-card.is-featured { border-color: rgba(16,185,129,.45); }
+/* Link discreto para o painel admin, no rodapé */
+.footer-admin { opacity: .55; font-size: .8rem; }
+.footer-admin:hover { opacity: 1; }
