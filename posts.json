@@ -1,22 +1,5 @@
 [
   {
-    "id": 6,
-    "title_pt": "Visualização de Dados em R: Pacotes Essenciais",
-    "title_en": "Data Visualization in R: Essential Packages",
-    "date": "2025-05-01",
-    "excerpt_pt": "Uma visão geral dos pacotes mais poderosos para criar gráficos científicos e dinâmicos em R: de ggplot2 a plotly.",
-    "excerpt_en": "An overview of the most powerful packages for creating scientific and dynamic plots in R: from ggplot2 to plotly.",
-    "image": "imgs/img6.webp",
-    "tags": [
-      "R",
-      "DataViz",
-      "ggplot2",
-      "Plotly"
-    ],
-    "content_pt": "<h2>A Arte da Comunicação Científica</h2><p>A visualização de dados é fundamental para comunicar descobertas de forma eficaz. No ecossistema R, temos ferramentas incomparáveis para transformar dados complexos em gráficos intuitivos.</p><h3>O Ecossistema Tidyverse: <code>ggplot2</code></h3><p>O `ggplot2`, baseado na Gramática dos Gráficos, é o padrão-ouro para a criação de gráficos estáticos de alta qualidade. Sua sintaxe modular permite a construção de visualizações complexas camada por camada.</p><h4>Gráficos Interativos: <code>plotly</code> e <code>shiny</code></h4><p>Para dashboards e aplicações web, os pacotes `plotly` e `shiny` são cruciais. Eles permitem que o usuário interaja com os dados (zoom, hover), facilitando a exploração e a validação de modelos.</p>",
-    "content_en": "<h2>The Art of Scientific Communication</h2><p>Data visualization is key to communicating discoveries effectively. In the R ecosystem, we have unmatched tools for turning complex data into intuitive charts.</p><h3>The Tidyverse Ecosystem: <code>ggplot2</code></h3><p><code>ggplot2</code>, based on the Grammar of Graphics, is the gold standard for creating high-quality static plots. Its modular syntax allows for the construction of complex visualizations layer by layer.</p><h4>Interactive Plots: <code>plotly</code> and <code>shiny</code></h4><p>For dashboards and web applications, the `plotly` and `shiny` packages are crucial. They allow the user to interact with the data (zoom, hover), facilitating exploration and model validation.</p>"
-  },
-  {
     "id": 7,
     "title_pt": "Machine Learning na Agronomia: Classificação de Doenças",
     "title_en": "Machine Learning in Agronomy: Disease Classification",
