@@ -1,22 +1,5 @@
 [
   {
-    "id": 5,
-    "title_pt": "Seleção Genômica para Características Complexas",
-    "title_en": "Genomic Selection for Complex Traits",
-    "date": "2025-06-10",
-    "excerpt_pt": "Melhorando a precisão preditiva de características com baixa herdabilidade usando marcadores moleculares densos.",
-    "excerpt_en": "Improving predictive accuracy for low-heritability traits using dense molecular markers.",
-    "image": "imgs/img5.webp",
-    "tags": [
-      "Genomics",
-      "ComplexTraits",
-      "GEBVs",
-      "Prediction"
-    ],
-    "content_pt": "<h2>Baixa Herdabilidade e o Desafio da Predição</h2><p>Características agronômicas complexas (como rendimento) geralmente apresentam baixa herdabilidade e são influenciadas por milhares de genes e o ambiente. Nesses casos, a seleção fenotípica tradicional é ineficiente.</p><h3>O Conceito de GEBVs</h3><p>A Seleção Genômica usa toda a informação dos marcadores moleculares para estimar o Valor Genético Genômico Estimado (GEBV). O GEBV representa a contribuição de todos os marcadores, permitindo a seleção de indivíduos na fase de plântula, acelerando os ciclos de melhoramento.</p><h4>Otimizando o Design da População de Treinamento</h4><p>A precisão da predição genômica depende criticamente da População de Treinamento. Otimizar o tamanho e a relação de parentesco entre a população de treinamento e a população de predição é o foco de muitas pesquisas atuais.</p>",
-    "content_en": "<h2>Low Heritability and the Prediction Challenge</h2><p>Complex agronomic traits (like yield) often exhibit low heritability and are influenced by thousands of genes and the environment. In these cases, traditional phenotypic selection is inefficient.</p><h3>The GEBV Concept</h3><p>Genomic Selection utilizes information from all molecular markers to estimate the Genomic Estimated Breeding Value (GEBV). GEBV represents the contribution of all markers, allowing selection of individuals at the seedling stage, thus accelerating breeding cycles.</p><h4>Optimizing Training Population Design</h4><p>The accuracy of genomic prediction critically depends on the Training Population. Optimizing the size and kinship between the training population and the prediction population is the focus of much current research.</p>"
-  },
-  {
     "id": 6,
     "title_pt": "Visualização de Dados em R: Pacotes Essenciais",
     "title_en": "Data Visualization in R: Essential Packages",
