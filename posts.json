@@ -1,22 +1,5 @@
 [
   {
-    "id": 2,
-    "title_pt": "Pliman 3.0: Um Marco na Análise de Imagens de Plantas",
-    "title_en": "Pliman 3.0: A Milestone in Plant Image Analysis",
-    "date": "2025-09-28",
-    "excerpt_pt": "Conheça as novas famílias de funções do pacote Pliman, voltadas à fenotipagem de alto rendimento. Simplifique seus pipelines de análise!",
-    "excerpt_en": "Discover the new function families in Pliman 3.0 for high-throughput phenotyping. Simplify your analysis pipelines!",
-    "image": "imgs/img2.webp",
-    "tags": [
-      "Pliman",
-      "R",
-      "Phenotyping",
-      "ImageAnalysis"
-    ],
-    "content_pt": "<h2>Novas Famílias de Funções</h2><p>A versão 3.0 do pacote Pliman, escrito em R, traz novas famílias de funções que facilitam a vida do melhorista e do pesquisador. Focamos em simplificar as operações mais repetitivas.</p><h3>Família <code>mosaic_*()</code></h3><p>Esta nova família de funções permite a criação e análise de mosaicos de imagens aéreas ou de campo de forma automática. Com ela, é possível processar grandes áreas de parcelas de forma eficiente, extraindo dados de cor, área e textura.</p><h4>Integração Espacial: <code>shapefile_*()</code></h4><p>As novas funções <code>shapefile_*()</code> integram a análise de imagem do Pliman com dados espaciais (shapefiles), permitindo que você delimite suas parcelas com precisão e extraia dados fenotípicos específicos para cada localidade.</p>",
-    "content_en": "<h2>New Function Families in Pliman</h2><p>Version 3.0 of the Pliman package, written in R, introduces new function families that simplify the workflow for breeders and researchers. The focus is on automating repetitive operations.</p><h3>The <code>mosaic_*()</code> Family</h3><p>This set of functions allows for the automatic creation and analysis of aerial or field image mosaics. It enables the efficient processing of large plot areas, extracting data on color, area, and texture.</p><h4>Spatial Integration: <code>shapefile_*()</code></h4><p>The new <code>shapefile_*()</code> functions integrate Pliman's image analysis with spatial data (shapefiles), allowing you to precisely delimit your plots and extract specific phenotypic data for each location.</p>"
-  },
-  {
     "id": 3,
     "title_pt": "Modelos Mistos na Genômica: Além do BLUP",
     "title_en": "Mixed Models in Genomics: Beyond BLUP",
