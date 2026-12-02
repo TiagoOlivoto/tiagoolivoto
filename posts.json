@@ -1,22 +1,5 @@
 [
   {
-    "id": 3,
-    "title_pt": "Modelos Mistos na Genômica: Além do BLUP",
-    "title_en": "Mixed Models in Genomics: Beyond BLUP",
-    "date": "2025-08-15",
-    "excerpt_pt": "Explorando as aplicações avançadas de Modelos Mistos na Seleção Genômica. Um guia prático sobre GBLUP e Single-Step.",
-    "excerpt_en": "Exploring advanced applications of Mixed Models in Genomic Selection. A practical guide to GBLUP and Single-Step.",
-    "image": "imgs/img3.webp",
-    "tags": [
-      "Genomics",
-      "MixedModels",
-      "BLUP",
-      "GBLUP"
-    ],
-    "content_pt": "<h2>O Poder da Genômica</h2><p>Modelos Mistos são a espinha dorsal da genética quantitativa e do melhoramento moderno. Eles nos permitem separar efeitos genéticos de efeitos ambientais, resultando em estimativas mais precisas do valor genético.</p><h3>Do BLUP ao Single-Step</h3><p>Enquanto o BLUP (Best Linear Unbiased Prediction) é fundamental, a Seleção Genômica avançou com o GBLUP (Genomic BLUP) e, mais recentemente, com o Single-Step GBLUP (ssGBLUP). O ssGBLUP integra dados de pedigree, fenótipos e genótipos de forma simultânea, maximizando o poder preditivo, especialmente em populações com dados esparsos.</p><h4>Implementação em R</h4><p>Pacotes R como o `sommer` e `BGLR` são indispensáveis para a implementação desses modelos. A otimização desses scripts é crucial para lidar com grandes volumes de dados genômicos.</p>",
-    "content_en": "<h2>The Power of Genomics</h2><p>Mixed Models form the backbone of quantitative genetics and modern breeding. They allow us to partition genetic and environmental effects, leading to more accurate estimates of genetic value.</p><h3>From BLUP to Single-Step</h3><p>While BLUP is foundational, Genomic Selection has progressed with GBLUP and, more recently, Single-Step GBLUP (ssGBLUP). The ssGBLUP method integrates pedigree, phenotypic, and genotypic data simultaneously, maximizing predictive power, especially in populations with sparse data.</p><h4>R Implementation</h4><p>R packages such as `sommer` and `BGLR` are essential for implementing these models. Optimizing these scripts is crucial for handling large genomic datasets efficiently.</p>"
-  },
-  {
     "id": 4,
     "title_pt": "Ambientes Não-Estruturados: Desafios na Análise de Imagens",
     "title_en": "Unstructured Environments: Challenges in Image Analysis",
