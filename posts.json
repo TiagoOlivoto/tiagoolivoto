@@ -1,22 +1,5 @@
 [
   {
-    "id": 4,
-    "title_pt": "Ambientes Não-Estruturados: Desafios na Análise de Imagens",
-    "title_en": "Unstructured Environments: Challenges in Image Analysis",
-    "date": "2025-07-01",
-    "excerpt_pt": "Como lidar com sombras, vento e fundos complexos ao analisar imagens de plantas em condições de campo.",
-    "excerpt_en": "How to handle shadows, wind, and complex backgrounds when analyzing field images.",
-    "image": "imgs/img4.webp",
-    "tags": [
-      "ImageAnalysis",
-      "Segmentation",
-      "FieldData",
-      "Pliman"
-    ],
-    "content_pt": "<h2>O Mundo Real é Complicado</h2><p>A fenotipagem em campo é notoriamente difícil devido à variabilidade ambiental. Sombras, movimento das folhas causado pelo vento, e o fundo complexo do solo e da vegetação indesejada introduzem ruído significativo nos dados de imagem.</p><h3>Técnicas de Segmentação Avançada</h3><p>Para mitigar esses desafios, utilizamos técnicas de segmentação baseadas em cores no espaço HSL (Hue, Saturation, Lightness) e algoritmos de remoção de fundo baseados em Machine Learning. A calibração de cor e o uso de filtros espaciais são passos cruciais para obter dados limpos.</p><h4>Processamento Robusto com Pliman</h4><p>O pacote Pliman é projetado para lidar com ambientes não-estruturados, oferecendo funções que permitem a segmentação em múltiplos espaços de cores e o ajuste automático de limiares, garantindo robustez mesmo sob condições de campo variáveis.</p>",
-    "content_en": "<h2>The Real World is Complicated</h2><p>Field phenotyping is notoriously difficult due to environmental variability. Shadows, leaf movement caused by wind, and complex backgrounds introduce significant noise into image data.</p><h3>Advanced Segmentation Techniques</h3><p>To mitigate these challenges, we employ color-based segmentation techniques in the HSL (Hue, Saturation, Lightness) space and Machine Learning-based background removal algorithms. Color calibration and the use of spatial filters are crucial steps for obtaining clean data.</p><h4>Robust Processing with Pliman</h4><p>The Pliman package is designed to handle unstructured environments, offering functions that allow segmentation in multiple color spaces and automatic threshold adjustment, ensuring robustness even under variable field conditions.</p>"
-  },
-  {
     "id": 5,
     "title_pt": "Seleção Genômica para Características Complexas",
     "title_en": "Genomic Selection for Complex Traits",
