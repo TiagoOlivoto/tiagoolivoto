@@ -1,22 +1,5 @@
 [
   {
-    "id": 7,
-    "title_pt": "Machine Learning na Agronomia: Classificação de Doenças",
-    "title_en": "Machine Learning in Agronomy: Disease Classification",
-    "date": "2025-04-12",
-    "excerpt_pt": "Como modelos de Machine Learning podem identificar e classificar doenças de plantas a partir de imagens de folhas.",
-    "excerpt_en": "How Machine Learning models can identify and classify plant diseases from leaf images.",
-    "image": "imgs/img7.webp",
-    "tags": [
-      "MachineLearning",
-      "Agronomy",
-      "ComputerVision",
-      "Disease"
-    ],
-    "content_pt": "<h2>Diagnóstico Rápido e Preciso</h2><p>A identificação precoce e precisa de doenças é vital para a produtividade agrícola. Modelos de Machine Learning, como SVMs (Máquinas de Vetores de Suporte) e árvores de decisão, oferecem soluções rápidas e escaláveis.</p><h3>Visão Computacional no Campo</h3><p>Utilizamos a visão computacional em conjunto com o Machine Learning para analisar imagens de folhas e detectar sintomas sutis de patógenos. O treinamento desses modelos requer milhares de imagens de folhas saudáveis e doentes para garantir alta acurácia.</p><h4>Integração com Dispositivos Móveis</h4><p>O futuro está na integração desses modelos em dispositivos móveis. Agricultores poderão tirar uma foto no campo e receber um diagnóstico instantâneo, permitindo intervenções imediatas.</p>",
-    "content_en": "<h2>Rapid and Accurate Diagnosis</h2><p>Early and accurate disease identification is vital for agricultural productivity. Machine Learning models, such as SVMs (Support Vector Machines) and decision trees, offer fast and scalable solutions.</p><h3>Computer Vision in the Field</h3><p>We use computer vision alongside Machine Learning to analyze leaf images and detect subtle pathogen symptoms. Training these models requires thousands of images of healthy and diseased leaves to ensure high accuracy.</p><h4>Mobile Device Integration</h4><p>The future lies in integrating these models into mobile devices. Farmers will be able to take a photo in the field and receive an instant diagnosis, allowing for immediate interventions.</p>"
-  },
-  {
     "id": 8,
     "title_pt": "Otimizando Experimentos com Metodologia de Superfície de Resposta",
     "title_en": "Optimizing Experiments with Response Surface Methodology (RSM)",
