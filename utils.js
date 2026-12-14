@@ -1484,11 +1484,11 @@ const LanguageManager = {
 window.toggleLanguage = () => LanguageManager.toggleLanguage();
 window.toggleTheme = () => ThemeManager.toggleTheme(); 
 // Seletor de idioma: cada idioma tem seu endereço, informado no <link rel="alternate">.
-// O cookie nf_lang faz o Netlify abrir a página inicial no idioma escolhido.
+// langChoice faz a página inicial abrir no idioma escolhido (ver scripts/build.mjs).
 window.setLanguage = (lang) => {
     const current = document.documentElement.dataset.lang;
     if (!current) return LanguageManager.setLanguage(lang);
-    document.cookie = `nf_lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+    localStorage.setItem('langChoice', lang);
     if (lang === current) return;
     const alt = document.querySelector(`link[rel="alternate"][hreflang^="${lang}"]`);
     if (alt) location.href = new URL(alt.href).pathname + location.hash;

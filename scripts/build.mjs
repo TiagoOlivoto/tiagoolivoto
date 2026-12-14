@@ -5,7 +5,7 @@
 // A partir dos mesmos .html da raiz, cria uma versão pronta por idioma:
 //   /           português      /en/ inglês      /es/ espanhol
 // e uma página por post: /posts/<slug>/, /en/posts/<slug>/, /es/posts/<slug>/.
-// Também gera sitemap.xml, rss.xml, _redirects e a página de formulário do Netlify.
+// Também gera sitemap.xml, rss.xml e a página de formulário do Netlify.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -90,6 +90,17 @@ function translate(html, lang) {
   return html;
 }
 
+// Só na página inicial em português: quem chega de fora vai para o idioma que já
+// escolheu (langChoice) ou o do navegador. Feito no navegador porque o cache do
+// Netlify ignora o cookie de idioma e misturaria visitantes. Robôs de busca ficam.
+const LANGUAGE_REDIRECT = `<script>(function () {
+  if (/bot|crawl|spider|slurp|lighthouse|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)) return;
+  if (document.referrer.indexOf(location.origin + "/") === 0) return;
+  var lang; try { lang = localStorage.getItem("langChoice"); } catch (e) {}
+  lang = lang || navigator.language.slice(0, 2).toLowerCase();
+  if (lang === "en" || lang === "es") location.replace("/" + lang + "/" + location.search + location.hash);
+})();</script>`;
+
 // ---------- montagem de uma página ----------
 function finish(html, { lang, title, description, keywords, urls, type = "website", image = DEFAULT_IMAGE, jsonLd, feed = true }) {
   const langs = LANGS.filter((l) => urls[l]);
@@ -123,6 +134,7 @@ function finish(html, { lang, title, description, keywords, urls, type = "websit
     .replace("</head>", () => `    ${head.join("\n    ")}\n</head>`)
     .replace(/<span class="lang-(pt|en|es)[^>]*>\w+<\/span>/g, (m, l) =>
       !urls[l] ? "" : `<span class="lang-${l}${l === lang ? " active" : ""}" onclick="setLanguage('${l}')">${l.toUpperCase()}</span>`);
+  if (urls[lang] === "/") html = html.replace(/<meta charset="UTF-8">/i, (m) => `${m}\n    ${LANGUAGE_REDIRECT}`);
   return fixLinks(html, lang);
 }
 
@@ -237,15 +249,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${sitemap.join("\n")}
 </urlset>\n`);
 
-// A página inicial abre no idioma do navegador. O cookie nf_lang (gravado quando a
-// pessoa escolhe um idioma) tem prioridade. A regra do português vem primeiro para
-// que quem tem inglês como segunda opção não seja redirecionado.
-write("_redirects", `/  /index.html  200!  Language=pt
-/  /es/  302!  Language=es
-/  /en/  302!  Language=en
-`);
-
-// Alvo fixo dos envios do formulário, fora dos redirecionamentos acima
+// Alvo dos envios do formulário de contato
 write("__forms.html", `<!DOCTYPE html><html lang="pt-BR"><head><meta name="robots" content="noindex"><title>Formulário</title></head><body>
 <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
 <input name="bot-field"><input name="name"><input type="email" name="email"><input name="subject"><textarea name="message"></textarea>
