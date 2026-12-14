@@ -1,0 +1,46 @@
+# Atualiza Scholar, ORCID e GitHub toda segunda-feira e publica se algo mudou.
+# Também roda à mão: aba Actions > Atualizar dados > Run workflow.
+# Precisa do segredo SERPAPI_KEY (Settings > Secrets and variables > Actions).
+name: Atualizar dados
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # segunda-feira, 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Instalar pacotes
+        run: Rscript -e 'install.packages(c("httr2", "jsonlite"))'
+
+      - name: Buscar dados
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: Rscript scripts/update_data.R
+
+      - name: Publicar se houver mudança
+        run: |
+          if git diff --quiet -- fallback-data.json; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Dados: atualização automática (Scholar, ORCID, GitHub)" -- fallback-data.json
+          git pull --rebase
+          git push
