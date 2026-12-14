@@ -374,9 +374,9 @@
                 <div class="skill-category reveal stagger-children card">
                     <h3 data-key="skills-cat-3">Biometria</h3>
                     <div class="skill-item" data-level="88%"><span class="skill-name" data-key="skill-name-quant-gen">Genética Quantitativa</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
-                    <div class="skill-item" data-level="95%"><span class="skill-name" data-key="skill-name-genomic-sel">Seleção Genômica</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
+                    <div class="skill-item" data-level="15%"><span class="skill-name" data-key="skill-name-genomic-sel">Seleção Genômica</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
                     <div class="skill-item" data-level="90%"><span class="skill-name" data-key="skill-name-mixed-models">Modelos Mistos</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
-                    <div class="skill-item" data-level="80%"><span class="skill-name" data-key="skill-name-bioinfo">Bioinformática</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
+                    <div class="skill-item" data-level="15%"><span class="skill-name" data-key="skill-name-bioinfo">Bioinformática</span><div class="skill-bar-container"><div class="skill-bar"></div></div></div>
                 </div>
             </div>
         </section>
@@ -384,7 +384,8 @@
         <section id="contato" class="section">
                 <h2 class="reveal" data-key="contact-title">Contato</h2>
                 <div class="contact-container reveal">
-                    <form id="contact-form" class="contact-form" action="https://formspree.io/f/mnngvbbg" method="POST">
+                    <form id="contact-form" class="contact-form" name="contact" action="/" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+                        <p class="hidden" aria-hidden="true"><label>Não preencha este campo: <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
                         <div class="form-group">
                             <label for="name" data-key="form-name">Nome</label>
                             <input type="text" id="name" name="name" required data-key-placeholder="form-name-ph">

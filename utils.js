@@ -436,17 +436,14 @@ const ContactForm = {
         this.updateStatus(translations[currentLang].formSending, 'var(--accent)');
         const data = new FormData(event.target);
         try {
-            const response = await fetch(event.target.action, {
-                method: this.form.method,
-                body: data,
-                headers: { 'Accept': 'application/json' }
+            // Netlify Forms: URL-encoded POST; a resposta é HTML, só o status importa
+            const response = await fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(data).toString()
             });
-            if (response.ok) {
-                this.handleSuccess();
-            } else {
-                const responseData = await response.json();
-                this.handleError(responseData);
-            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            this.handleSuccess();
         } catch (error) {
             console.error("Erro ao enviar formulário:", error);
             this.updateStatus(translations[currentLang].formError, 'var(--error)');
@@ -459,10 +456,6 @@ const ContactForm = {
             const input = document.getElementById(id);
             if(input) this.clearError(input);
         });
-    },
-    handleError(responseData) {
-        const errorMessage = responseData.errors?.map(e => e.message).join(", ") || translations[currentLang].formError;
-        this.updateStatus(errorMessage, 'var(--error)');
     },
     updateStatus(message, color) {
         if (this.statusElement) {
