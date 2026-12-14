@@ -327,6 +327,8 @@
         draft.tags = $('#p-tags').value.split(',').map(s => s.trim()).filter(Boolean);
         draft.image = $('#p-image').value.trim();
         if (!draft.title_pt && !draft.title_en) { setStatus('Escreva pelo menos o título em português ou inglês.', 'err'); return; }
+        // endereço do post: definido uma vez, para o link não mudar quando o título for editado
+        if (!draft.slug) draft.slug = slugify(draft.title_pt || draft.title_en);
         const before = state.posts.data;
         const idx = before.findIndex(p => p.id === draft.id);
         state.posts.data = idx >= 0 ? before.map(p => (p.id === draft.id ? draft : p)) : [...before, draft];

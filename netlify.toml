@@ -1,8 +1,8 @@
-# Static site: no build step. Only the public site files are copied to public/,
-# so repository files (scripts, notes) are never served.
+# scripts/build.mjs writes the site to public/: one version per language, one page
+# per post, sitemap, RSS and redirects. Nothing else in the repository is served.
 [build]
   publish = "public"
-  command = "mkdir -p public && cp -r *.html *.css *.js *.json robots.txt sitemap.xml imgs public/"
+  command = "node scripts/build.mjs"
 
 # Node 20 for the build and for the admin function (overrides an old NODE_VERSION = 18)
 [build.environment]

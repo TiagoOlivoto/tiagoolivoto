@@ -80,7 +80,8 @@ const PageSetup = {
         }
         // console.log("PageSetup.updateDates: Função executada."); // Log reduzido
 
-        const lastModifiedDate = document.lastModified ? new Date(document.lastModified) : new Date();
+        // data-updated: data da publicação, gravada por scripts/build.mjs
+        const lastModifiedDate = new Date(document.documentElement.dataset.updated || document.lastModified || Date.now());
 
         const copyrightYearEl = document.getElementById('copyright-year');
         if (copyrightYearEl) {
@@ -437,7 +438,7 @@ const ContactForm = {
         const data = new FormData(event.target);
         try {
             // Netlify Forms: URL-encoded POST; a resposta é HTML, só o status importa
-            const response = await fetch('/', {
+            const response = await fetch('/__forms.html', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams(data).toString()
@@ -653,7 +654,7 @@ const GithubReposModule = {
         // Chama filterAndRender AQUI para a renderização inicial
         this.filterAndRender();
         // projects.json (admin edits) is optional: render again once it arrives
-        fetch('projects.json', { cache: 'no-cache' })
+        fetch('/projects.json', { cache: 'no-cache' })
             .then(r => r.ok ? r.json() : null)
             .then(extra => {
                 if (!extra) return;
@@ -1277,11 +1278,11 @@ const LanguageManager = {
 
         // CORREÇÃO FINAL: Buscar JSONs diretamente da raiz (sem caminhos relativos ou absolutos)
         Promise.all([
-            fetch('translations.json').then(response => {
+            fetch('/translations.json').then(response => {
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status} ao buscar translations.json`);
                 return response.json();
             }),
-            fetch('fallback-data.json').then(response => {
+            fetch('/fallback-data.json').then(response => {
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status} ao buscar fallback-data.json`);
                 return response.json();
             })
@@ -1292,8 +1293,9 @@ const LanguageManager = {
             window.fallbackData = fallbackData;      // Armazena fallback data globalmente
 
             // 1. Define o idioma inicial (dispara evento 'languageChanged')
-            // Tenta obter o idioma do navegador, caso contrário, usa 'pt'.
-            const initialLang = localStorage.getItem('lang') || (navigator.language.startsWith('es') ? 'es' : 'pt');
+            // Nas páginas geradas por scripts/build.mjs o idioma é o do endereço (data-lang).
+            const browserLang = ['pt', 'en', 'es'].find(l => navigator.language.startsWith(l)) || 'pt';
+            const initialLang = document.documentElement.dataset.lang || localStorage.getItem('lang') || browserLang;
             this.setLanguage(initialLang);
 
             // 2. Inicializa os componentes da página AGORA que os dados estão prontos
@@ -1342,8 +1344,8 @@ const LanguageManager = {
         document.documentElement.lang = lang === 'pt' ? 'pt-BR' : (lang === 'en' ? 'en-US' : 'es');
         localStorage.setItem('lang', lang); // Salva a preferência de idioma
 
-        // 2. Atualiza títulos da página e navegação com base no ID do body
-        this._updatePageTitles(lang);
+        // 2. Atualiza títulos da página e navegação (já prontos nas páginas geradas)
+        if (!document.documentElement.dataset.lang) this._updatePageTitles(lang);
 
         // 3. Atualiza todos os elementos de conteúdo com base nos atributos `data-key`
         this._updateTextContent(lang);
@@ -1481,7 +1483,16 @@ const LanguageManager = {
 // Expor globalmente a função de alternância para ser usada no HTML (ex: onclick)
 window.toggleLanguage = () => LanguageManager.toggleLanguage();
 window.toggleTheme = () => ThemeManager.toggleTheme(); 
-window.setLanguage = (lang) => LanguageManager.setLanguage(lang); // Expõe setLanguage para chamadas diretas (ex: seletor de 3 bandeiras)
+// Seletor de idioma: cada idioma tem seu endereço, informado no <link rel="alternate">.
+// O cookie nf_lang faz o Netlify abrir a página inicial no idioma escolhido.
+window.setLanguage = (lang) => {
+    const current = document.documentElement.dataset.lang;
+    if (!current) return LanguageManager.setLanguage(lang);
+    document.cookie = `nf_lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+    if (lang === current) return;
+    const alt = document.querySelector(`link[rel="alternate"][hreflang^="${lang}"]`);
+    if (alt) location.href = new URL(alt.href).pathname + location.hash;
+};
 // Re-applies the current language to content inserted later (e.g. the footer)
 window.applyTranslations = (root = document) => {
     if (typeof translations === 'undefined' || !window.currentLang) return;

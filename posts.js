@@ -18,7 +18,7 @@ const UI = {
 // --- Funções Utilitárias ---
 async function loadPosts() {
     try {
-        const response = await fetch("posts.json");
+        const response = await fetch("/posts.json");
         if (!response.ok) throw new Error("Erro ao carregar posts.json");
         return await response.json();
     } catch (err) {
@@ -46,6 +46,11 @@ const getTranslation = (key, lang = window.currentLang || 'pt') => {
 // in pt and en only, so Spanish falls back to English, then Portuguese.
 const postField = (post, field, lang = window.currentLang || 'pt') =>
     post[`${field}_${lang}`] || post[`${field}_en`] || post[`${field}_pt`] || '';
+
+// Endereço do post no idioma atual (urls vem de scripts/build.mjs)
+const postUrl = (post, lang = window.currentLang || 'pt') => post.urls?.[lang] || `/post.html?id=${post.id}`;
+const rootPath = (src) => /^(https?:|\/|data:)/.test(src) ? src : `/${src}`;
+
 function setupSearchAndFilter() {
     const searchInput = document.getElementById("post-search");
     const clearBtn = document.getElementById("post-clear-btn");
@@ -103,12 +108,12 @@ const renderPostCard = (post) => {
 
     return `
         <article class="post-card">
-            ${post.image ? `<a class="post-image" href="post.html?id=${post.id}" tabindex="-1" aria-hidden="true"><img src="${post.image}" alt="" loading="lazy" decoding="async"></a>` : ""}
+            ${post.image ? `<a class="post-image" href="${postUrl(post, lang)}" tabindex="-1" aria-hidden="true"><img src="${rootPath(post.image)}" alt="" loading="lazy" decoding="async"></a>` : ""}
             <div class="post-content">
-                <h3><a href="post.html?id=${post.id}">${title}</a></h3>
+                <h3><a href="${postUrl(post, lang)}">${title}</a></h3>
                 <p class="post-date">${formatDate(post.date)}</p>
                 ${tagsHtml} <p class="post-excerpt">${postField(post, 'excerpt', lang)}</p>
-                <a href="post.html?id=${post.id}" class="read-more-btn">${readMoreText} →</a>
+                <a href="${postUrl(post, lang)}" class="read-more-btn">${readMoreText} →</a>
             </div>
         </article>
     `;
@@ -246,7 +251,7 @@ const SHARE_ICONS = {
 };
 
 function renderShareBar(post, title) {
-    const url = `${location.origin}${location.pathname}?id=${post.id}`;
+    const url = location.origin + postUrl(post);
     const u = encodeURIComponent(url), t = encodeURIComponent(title);
     const links = [
         ['whatsapp', 'WhatsApp', `https://wa.me/?text=${t}%20${u}`],
@@ -287,7 +292,7 @@ const renderFullPost = (post) => {
                 </p>
                 ${renderShareBar(post, title)}
             </header>
-            ${post.image ? `<figure class="reader-cover"><img src="${post.image}" alt=""></figure>` : ''}
+            ${post.image ? `<figure class="reader-cover"><img src="${rootPath(post.image)}" alt=""></figure>` : ''}
             <div class="post-body reader-body">
                 ${content || `<p>${getTranslation('full-content-not-available') || 'Conteúdo completo não disponível.'}</p>`}
             </div>
@@ -385,6 +390,9 @@ async function renderSinglePostPage() {
     const container = document.getElementById("post-content");
     if (!container) return;
 
+    // Página gerada por scripts/build.mjs: o texto já está no HTML
+    if ('static' in container.dataset) return setupReaderInteractions();
+
     // Busca post do array global que já foi carregado (allPosts)
     const params = new URLSearchParams(window.location.search);
     const id = parseInt(params.get("id"));
@@ -395,6 +403,7 @@ async function renderSinglePostPage() {
             <p><a href="posts.html" class="link-btn secondary">${getTranslation('see-all-posts')}</a></p></div>`;
         return;
     }
+    if (post.urls) return location.replace(postUrl(post)); // endereço antigo -> página do post
     container.innerHTML = renderFullPost(post);
 
     // title/description of the tab follow the post (and the language)
