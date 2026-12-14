@@ -173,7 +173,8 @@ const absolute = (url) => (!url ? DEFAULT_IMAGE : /^https?:/.test(url) ? url : `
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
 for (const f of ["admin.html", "admin.js", "admin.css", "utils.js", "posts.js", "style.css", "translations.json",
-  "fallback-data.json", "projects.json", "robots.txt"]) fs.copyFileSync(f, path.join(OUT, f));
+  "fallback-data.json", "projects.json", "robots.txt",
+  "googlef098ce961912faac.html" /* verificação do Google Search Console: não remover */]) fs.copyFileSync(f, path.join(OUT, f));
 fs.cpSync("imgs", path.join(OUT, "imgs"), { recursive: true });
 
 const sitemap = [];
